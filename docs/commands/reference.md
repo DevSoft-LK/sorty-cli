@@ -1,0 +1,165 @@
+# Sorty CLI — Command Reference
+
+## Overview
+
+Sorty CLI provides an interactive command interface for a virtual
+filesystem.
+
+The initial release does not execute operating system shell commands.
+
+## Command Syntax
+
+```text
+command [arguments]
+```
+
+Planned parser capabilities:
+
+- Whitespace separation.
+- Quoted arguments.
+- Empty argument validation.
+- Invalid quote detection.
+- Argument count validation.
+
+Pipes, redirection, shell chaining and environment variable expansion
+are outside the initial release scope.
+
+## Command Status
+
+- Prototype: implemented in the current terminal prototype.
+- Planned P0: mandatory release feature.
+- Planned P1: optional release feature.
+
+## Filesystem Commands
+
+| Command | Usage | Description | Status |
+|---|---|---|---|
+| ls | ls [path] | List virtual directory entries | Planned P0 |
+| cd | cd <path> | Change working directory | Planned P0 |
+| pwd | pwd | Display working directory | Planned P0 |
+| mkdir | mkdir <name> | Create virtual directory | Planned P0 |
+| touch | touch <name> | Create virtual file | Planned P0 |
+| cat | cat <file> | Display virtual file content | Planned P0 |
+| tree | tree [path] | Display directory hierarchy | Planned P1 |
+
+## Utility Commands
+
+| Command | Usage | Description | Status |
+|---|---|---|---|
+| help | help [command] | Display command help | Prototype |
+| clear | clear | Clear terminal output | Planned P0 |
+| history | history | Display command history | Planned P0 |
+| echo | echo <text> | Display text | Planned P0 |
+| date | date | Display local date and time | Planned P0 |
+| exit | exit | Close Sorty CLI | Prototype |
+| version | version | Display application version | Prototype |
+| about | about | Display application information | Prototype |
+
+The current prototype supports help without command arguments.
+
+## Organization Commands
+
+| Command | Proposed Usage | Description | Status |
+|---|---|---|---|
+| scan | scan | Scan current directory | Planned P1 |
+| preview | preview | Preview organization plan | Planned P0 |
+| organize | organize | Confirm and execute organization | Planned P0 |
+| undo | undo | Undo latest eligible organization | Planned P0 |
+| activity | activity | Display operation history | Planned P1 |
+
+### Organization Example
+
+Planned workflow:
+
+```text
+sorty [virtual] / > cd downloads
+sorty [virtual] /downloads > ls
+sorty [virtual] /downloads > preview
+sorty [virtual] /downloads > organize
+sorty [virtual] /downloads > undo
+```
+
+Organization requires a valid preview and explicit confirmation.
+
+## Challenge Commands
+
+| Command | Proposed Usage | Description | Status |
+|---|---|---|---|
+| moxyai | moxyai [message] | Interact with simulated assistant | Planned P0 |
+| mozkit | mozkit | Display MozKit tribute | Planned P0 |
+| download | download <name> | Simulate download progress | Planned P0 |
+
+The download command does not access the internet or download
+actual files.
+
+## Configuration Commands
+
+| Command | Proposed Usage | Description | Status |
+|---|---|---|---|
+| theme | theme <action> | Manage terminal themes | Planned P1 |
+| categories | categories | Display or manage categories | Planned P1 |
+| config | config | Display or manage configuration | Planned P1 |
+| reset | reset | Reset virtual filesystem with confirmation | Planned P1 |
+
+## Built-In Aliases
+
+Planned aliases:
+
+| Alias | Command |
+|---|---|
+| org | organize |
+| pv | preview |
+| hist | history |
+| cls | clear |
+| quit | exit |
+| ? | help |
+| dir | ls |
+
+## Keyboard Shortcuts
+
+| Shortcut | Action |
+|---|---|
+| Enter | Submit command |
+| Backspace | Remove character |
+| Left / Right | Move cursor |
+| Home / End | Move to input boundary |
+| Ctrl+C | Cancel input or operation; currently exits prototype |
+| Up / Down | Navigate command history; planned |
+| Tab | Autocomplete; planned |
+| Ctrl+L | Clear terminal; planned |
+
+## Virtual Path Rules
+
+- `/` represents the virtual root.
+- Absolute paths begin with `/`.
+- Relative paths resolve against the working directory.
+- Navigation above the root is prohibited.
+- Operating system paths are not interpreted as real paths.
+
+## Error Handling
+
+Commands should provide clear errors for:
+
+- Unknown commands.
+- Missing arguments.
+- Invalid arguments.
+- Missing virtual entries.
+- Invalid virtual paths.
+- Duplicate names.
+- Organization conflicts.
+- Safety violations.
+- Failed database operations.
+
+## Current Prototype
+
+Currently available:
+
+```text
+help
+version
+about
+exit
+```
+
+All other command syntax is provisional until its implementation
+and tests are completed.
