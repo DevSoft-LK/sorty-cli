@@ -1,0 +1,49 @@
+# Compiled binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+
+# Build directories
+/bin/
+/build/
+/dist/
+
+# Test coverage
+/coverage
+/coverage/
+/coverage.out
+/coverage.html
+*.coverprofile
+
+# Application data
+/data/
+/backups/
+/exports/
+
+# SQLite databases
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+
+# Go workspace files
+go.work
+go.work.sum
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
