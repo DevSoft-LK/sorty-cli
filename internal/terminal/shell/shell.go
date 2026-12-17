@@ -5,37 +5,25 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"github.com/DevSoft-LK/sorty-cli/internal/config"
+	"github.com/DevSoft-LK/sorty-cli/internal/command/dispatcher"
+	"github.com/DevSoft-LK/sorty-cli/internal/command/handlers"
+	"github.com/DevSoft-LK/sorty-cli/internal/command/registry"
 )
 
+// Run initializes and starts the interactive Sorty terminal.
 func Run() error {
-	fmt.Println(titleStyle.Render(`
-  ____             _
- / ___|  ___  _ __| |_ _   _
- \___ \ / _ \| '__| __| | | |
-  ___) | (_) | |  | |_| |_| |
- |____/ \___/|_|   \__|\__, |
-                       |___/
-`))
+	commandRegistry := registry.New()
 
-	fmt.Println(accentStyle.Render(config.AppTagline))
-	fmt.Println()
+	if err := handlers.RegisterBuiltins(commandRegistry); err != nil {
+		return fmt.Errorf(
+			"unable to register built-in commands: %w",
+			err,
+		)
+	}
 
-	fmt.Printf(
-		"%s v%s · %s\n",
-		config.AppName,
-		config.AppVersion,
-		config.AppAuthor,
-	)
+	commandDispatcher := dispatcher.New(commandRegistry)
 
-	fmt.Println(mutedStyle.Render(config.AppEdition))
-	fmt.Println()
-	fmt.Println(successStyle.Render("● Virtual mode — prototype"))
-	fmt.Println(mutedStyle.Render("Type help to discover available commands."))
-	fmt.Println()
-
-	model := NewModel()
-	model.input.Focus()
+	model := NewModel(commandDispatcher)
 
 	program := tea.NewProgram(model)
 

@@ -1,13 +1,18 @@
 package shell
 
 import (
+	"context"
 	"strings"
 
 	"charm.land/bubbles/v2/textinput"
+	"charm.land/bubbles/v2/viewport"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 
-	"github.com/DevSoft-LK/sorty-cli/internal/config"
+	"github.com/DevSoft-LK/sorty-cli/internal/command"
+	"github.com/DevSoft-LK/sorty-cli/internal/command/dispatcher"
+	"github.com/DevSoft-LK/sorty-cli/internal/terminal/output"
+	"github.com/charmbracelet/x/ansi"
 )
 
 var (
@@ -21,6 +26,9 @@ var (
 	successStyle = lipgloss.NewStyle().
 			Foreground(lipgloss.Color("#22C55E"))
 
+	warningStyle = lipgloss.NewStyle().
+			Foreground(lipgloss.Color("#F59E0B"))
+
 	mutedStyle = lipgloss.NewStyle().
 			Foreground(lipgloss.Color("#94A3B8"))
 
@@ -28,19 +36,42 @@ var (
 			Foreground(lipgloss.Color("#EF4444"))
 )
 
+const prompt = "sorty [virtual] / > "
+
 type Model struct {
-	input    textinput.Model
+	input      textinput.Model
+	viewport   viewport.Model
+	output     *output.Buffer
+	dispatcher *dispatcher.Dispatcher
+
+	width    int
+	height   int
+	ready    bool
 	quitting bool
 }
 
-func NewModel() Model {
+func NewModel(d *dispatcher.Dispatcher) Model {
 	input := textinput.New()
+
 	input.Placeholder = "Enter a command..."
-	input.Prompt = accentStyle.Render("sorty [virtual] / > ")
+	input.Prompt = accentStyle.Render(prompt)
 	input.CharLimit = 256
+	input.Focus()
+
+	vp := viewport.New(
+		viewport.WithWidth(80),
+		viewport.WithHeight(20),
+	)
+
+	vp.SoftWrap = false
+	vp.FillHeight = false
+	vp.MouseWheelEnabled = false
 
 	return Model{
-		input: input,
+		input:      input,
+		viewport:   vp,
+		output:     output.NewBuffer(output.DefaultMaxEntries),
+		dispatcher: d,
 	}
 }
 
@@ -50,75 +81,213 @@ func (m Model) Init() tea.Cmd {
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
+
+	case tea.WindowSizeMsg:
+		m.width = msg.Width
+		m.height = msg.Height
+		m.ready = true
+
+		m.resize()
+		m.refreshOutput()
+
+		return m, nil
+
 	case tea.KeyPressMsg:
 		switch msg.String() {
+
 		case "ctrl+c":
 			m.quitting = true
 			return m, tea.Quit
 
+		case "pgup":
+			m.viewport.PageUp()
+			return m, nil
+
+		case "pgdown":
+			m.viewport.PageDown()
+			return m, nil
+
+		case "ctrl+home":
+			m.viewport.GotoTop()
+			return m, nil
+
+		case "ctrl+end":
+			m.viewport.GotoBottom()
+			return m, nil
+
+		case "ctrl+up":
+			m.viewport.ScrollUp(1)
+			return m, nil
+
+		case "ctrl+down":
+			m.viewport.ScrollDown(1)
+			return m, nil
+
 		case "enter":
-			command := strings.TrimSpace(m.input.Value())
-			m.input.SetValue("")
-
-			if command == "" {
-				return m, nil
-			}
-
-			if command == "exit" {
-				m.quitting = true
-				return m, tea.Quit
-			}
-
-			output := executePrototypeCommand(command)
-
-			return m, tea.Println(
-				accentStyle.Render("sorty [virtual] / > ") +
-					command + "\n" + output + "\n",
-			)
+			return m.executeCommand()
 		}
 	}
 
 	var cmd tea.Cmd
+
 	m.input, cmd = m.input.Update(msg)
 
 	return m, cmd
 }
 
-func (m Model) View() tea.View {
-	if m.quitting {
-		return tea.NewView(
-			mutedStyle.Render("Goodbye from Sorty.") + "\n",
-		)
+func (m Model) executeCommand() (tea.Model, tea.Cmd) {
+	rawInput := m.input.Value()
+
+	m.input.SetValue("")
+
+	if strings.TrimSpace(rawInput) == "" {
+		return m, nil
 	}
 
-	return tea.NewView(m.input.View())
+	result := m.dispatcher.Execute(
+		context.Background(),
+		rawInput,
+	)
+
+	switch result.Action {
+
+	case command.ActionExit:
+		m.quitting = true
+		return m, tea.Quit
+
+	case command.ActionClear:
+		m.output.Clear()
+
+		m.refreshOutput()
+		m.viewport.GotoTop()
+
+		return m, nil
+	}
+
+	commandLine := accentStyle.Render(prompt) + rawInput
+
+	rendered := renderResult(result)
+
+	m.output.Append(
+		commandLine + "\n" + rendered + "\n",
+	)
+
+	m.refreshOutput()
+
+	return m, nil
 }
 
-func executePrototypeCommand(command string) string {
-	switch command {
-	case "help":
-		return strings.Join([]string{
-			titleStyle.Render("Available prototype commands"),
+func (m *Model) refreshOutput() {
+	width := max(1, m.viewport.Width())
+
+	content := renderBanner(width) + "\n"
+
+	if !m.output.IsEmpty() {
+		wrappedOutput := ansi.Wrap(
+			m.output.Content(),
+			width,
 			"",
-			"help     Display available commands",
-			"version  Display application version",
-			"about    Display application information",
-			"exit     Close Sorty",
-		}, "\n")
+		)
 
-	case "version":
-		return config.AppName + " v" + config.AppVersion
+		content += "\n" + wrappedOutput
+	}
 
-	case "about":
-		return strings.Join([]string{
-			titleStyle.Render(config.AppName),
-			config.AppEdition,
-			config.AppTagline,
-			"Developed by " + config.AppAuthor,
-			successStyle.Render("Virtual filesystem mode"),
-		}, "\n")
+	m.viewport.SetContent(content)
+	m.adjustViewportHeight()
+	m.viewport.GotoBottom()
+}
+
+func (m *Model) adjustViewportHeight() {
+	maxHeight := max(1, m.height-1)
+
+	contentHeight := m.viewport.TotalLineCount()
+
+	viewportHeight := min(
+		contentHeight,
+		maxHeight,
+	)
+
+	m.viewport.SetHeight(
+		max(1, viewportHeight),
+	)
+}
+
+func (m *Model) resize() {
+	viewportWidth := max(1, m.width-1)
+
+	m.viewport.SetWidth(viewportWidth)
+
+	inputWidth := max(
+		1,
+		viewportWidth-lipgloss.Width(prompt)-1,
+	)
+
+	m.input.SetWidth(inputWidth)
+}
+
+func (m Model) View() tea.View {
+	var content string
+
+	switch {
+	case m.quitting:
+		content = mutedStyle.Render(
+			"Goodbye from Sorty.",
+		)
+
+	case !m.ready:
+		content = mutedStyle.Render(
+			"Initializing Sorty...",
+		)
 
 	default:
-		return errorStyle.Render("Unknown command: " + command)
+		content = m.viewport.View() + "\n" +
+			m.input.View()
 	}
+
+	view := tea.NewView(content)
+
+	view.AltScreen = true
+	view.WindowTitle = "Sorty CLI"
+
+	return view
+}
+
+func renderResult(result command.Result) string {
+	var lines []string
+
+	if result.Message != "" {
+		switch result.Status {
+
+		case command.StatusSuccess:
+			lines = append(
+				lines,
+				successStyle.Render(result.Message),
+			)
+
+		case command.StatusWarning:
+			lines = append(
+				lines,
+				warningStyle.Render(result.Message),
+			)
+
+		case command.StatusError:
+			lines = append(
+				lines,
+				errorStyle.Render(result.Message),
+			)
+
+		case command.StatusCancelled:
+			lines = append(
+				lines,
+				mutedStyle.Render(result.Message),
+			)
+
+		default:
+			lines = append(lines, result.Message)
+		}
+	}
+
+	lines = append(lines, result.Lines...)
+
+	return strings.Join(lines, "\n")
 }
