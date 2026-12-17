@@ -3,7 +3,6 @@ package filesystem
 
 import (
 	"errors"
-	"strings"
 	"time"
 )
 
@@ -57,8 +56,10 @@ func (n Node) Validate() error {
 		}
 	case n.ParentID <= 0 || n.ParentID == n.ID:
 		return errors.New("invalid parent ID")
-	case n.Name == "" || n.Name == "." || n.Name == ".." || strings.ContainsAny(n.Name, "/\x00"):
-		return errors.New("expected a single entry name")
+	default:
+		if err := ValidateName(n.Name); err != nil {
+			return err
+		}
 	}
 	switch {
 	case !n.IsDirectory() && !n.IsFile():
