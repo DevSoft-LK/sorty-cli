@@ -18,6 +18,9 @@ The project intends to follow Semantic Versioning.
 - Lip Gloss v2 integration.
 - Bubbles v2 text input.
 - Styled ASCII startup banner.
+- MoxyAI greeting, idle animation and command reactions beside the live prompt.
+- Responsive MoxyAI pixel art with original Studio frames in large terminals.
+- Shorter `sorty / >` prompt. Virtual mode remains visible in `about`.
 - DevSoft Purple terminal styling.
 - Interactive command prompt.
 - Inline terminal scrollback.

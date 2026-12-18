@@ -72,11 +72,11 @@ The current prototype supports help without command arguments.
 Planned workflow:
 
 ```text
-sorty [virtual] / > cd downloads
-sorty [virtual] /downloads > ls
-sorty [virtual] /downloads > preview
-sorty [virtual] /downloads > organize
-sorty [virtual] /downloads > undo
+sorty / > cd downloads
+sorty /downloads > ls
+sorty /downloads > preview
+sorty /downloads > organize
+sorty /downloads > undo
 ```
 
 Organization requires a valid preview and explicit confirmation.

@@ -22,9 +22,10 @@ func TestWelcomePromptAfterClear(t *testing.T) {
 		view := ansi.Strip(newWelcomeModel(m).View().Content)
 		require.Contains(t, view, "▄█▀▀▀█▄")
 		require.NotContains(t, view, "Virtual mode")
-		require.Equal(t, 1, strings.Count(view, "sorty [virtual]"))
+		require.Equal(t, 1, strings.Count(view, "sorty / > "))
+		require.NotContains(t, view, "[virtual]")
 		require.Equal(t, 1, strings.Count(view, config.AppTagline))
-		require.Less(t, strings.Index(view, config.AppTagline), strings.Index(view, "sorty [virtual]"))
+		require.Less(t, strings.Index(view, config.AppTagline), strings.Index(view, "sorty / > "))
 		require.NotContains(t, view, "remove-this")
 		require.True(t, m.input.Focused())
 	}
@@ -98,7 +99,8 @@ func TestWelcomeStillAndScrolling(t *testing.T) {
 }
 
 func TestWelcomeLeavesUnrecognizedTextAlone(t *testing.T) {
+	m := newReadyTestModel(t)
 	for _, content := range []string{"", "hello", "echo\n\n\n\n\n" + config.AppTagline, config.AppTagline} {
-		require.Equal(t, content, welcomeContent(content, 80, 2))
+		require.Equal(t, content, welcomeModel{}.welcomeContent(content, m))
 	}
 }

@@ -36,18 +36,20 @@ var (
 			Foreground(lipgloss.Color("#EF4444"))
 )
 
-const prompt = "sorty [virtual] / > "
+const prompt = "sorty / > "
 
 type Model struct {
+	banner     string
 	input      textinput.Model
 	viewport   viewport.Model
 	output     *output.Buffer
 	dispatcher *dispatcher.Dispatcher
 
-	width    int
-	height   int
-	ready    bool
-	quitting bool
+	width      int
+	height     int
+	ready      bool
+	quitting   bool
+	lastStatus command.ResultStatus
 }
 
 func NewModel(d *dispatcher.Dispatcher) Model {
@@ -131,6 +133,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 
 	m.input, cmd = m.input.Update(msg)
+	if m.lastStatus != "" && m.input.Value() != "" {
+		m.setPrompt("")
+	}
 
 	return m, cmd
 }
@@ -156,6 +161,7 @@ func (m Model) executeCommand() (tea.Model, tea.Cmd) {
 		return m, tea.Quit
 
 	case command.ActionClear:
+		m.setPrompt("")
 		m.output.Clear()
 
 		m.refreshOutput()
@@ -164,6 +170,7 @@ func (m Model) executeCommand() (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 
+	m.setPrompt(result.Status)
 	commandLine := accentStyle.Render(prompt) + rawInput
 
 	rendered := renderResult(result)
@@ -180,7 +187,8 @@ func (m Model) executeCommand() (tea.Model, tea.Cmd) {
 func (m *Model) refreshOutput() {
 	width := max(1, m.viewport.Width())
 
-	content := renderBanner(width) + "\n"
+	m.banner = renderBanner(width, m.height)
+	content := m.banner + "\n"
 
 	if !m.output.IsEmpty() {
 		wrappedOutput := ansi.Wrap(
@@ -216,10 +224,11 @@ func (m *Model) resize() {
 	viewportWidth := max(1, m.width-1)
 
 	m.viewport.SetWidth(viewportWidth)
+	m.setPrompt(m.lastStatus)
 
 	inputWidth := max(
 		1,
-		viewportWidth-lipgloss.Width(prompt)-1,
+		viewportWidth-lipgloss.Width(m.input.Prompt)-1,
 	)
 
 	m.input.SetWidth(inputWidth)

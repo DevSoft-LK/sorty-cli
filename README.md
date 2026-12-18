@@ -49,7 +49,7 @@ The project is currently under active development.
 
 - Go application foundation
 - Interactive terminal prototype
-- Styled ASCII startup banner
+- Animated MoxyAI welcome banner and responsive prompt
 - Unicode terminal rendering
 - Command input
 - Inline terminal scrollback

@@ -291,11 +291,14 @@ Undo is all-or-nothing in v0.1.0.
 The terminal uses inline rendering rather than a full-screen
 alternate screen.
 
-Default prompt:
+The live prompt includes a small MoxyAI face when space allows.
+The face reacts to command results. The base prompt shown in history is
 
 ```text
-sorty [virtual] / >
+sorty / >
 ```
+
+The `about` command reports the virtual filesystem mode.
 
 Terminal states:
 

@@ -2,6 +2,7 @@ package shell
 
 import (
 	"fmt"
+	"os"
 	"strings"
 
 	"charm.land/lipgloss/v2"
@@ -9,70 +10,55 @@ import (
 	"github.com/DevSoft-LK/sorty-cli/internal/config"
 )
 
-const sortyLogo = `
- ____             _
-/ ___|  ___  _ __| |_ _   _
-\___ \ / _ \| '__| __| | | |
- ___) | (_) | |  | |_| |_| |
-|____/ \___/|_|   \__|\__, |
-                     |___/
-`
+const fullBannerWidth = 60
 
 // renderBanner generates a responsive startup banner.
-func renderBanner(width int) string {
+func renderBanner(width, height int) string {
 	width = max(1, width)
 
 	switch {
 	case width < 35:
 		return renderMinimalBanner(width)
 
-	case width < 60:
+	case width < fullBannerWidth:
 		return renderCompactBanner(width)
 
 	default:
-		return renderFullBanner(width)
+		return renderFullBanner(width, height, 0, moxyRest)
 	}
 }
 
 // renderFullBanner displays the complete Sorty branding.
-func renderFullBanner(width int) string {
-	logo := titleStyle.Render(
-		strings.Trim(sortyLogo, "\n"),
-	)
-
-	metadata := lipgloss.JoinVertical(
-		lipgloss.Center,
-
-		accentStyle.Render(config.AppTagline),
-
+func renderFullBanner(width, height, frame int, pose moxyPose) string {
+	metadata := lipgloss.JoinVertical(lipgloss.Center,
+		welcomeText(config.AppTagline, "#E6EAFF"),
 		"",
-
-		fmt.Sprintf(
-			"%s v%s · %s",
-			config.AppName,
-			config.AppVersion,
-			config.AppAuthor,
-		),
-
+		welcomeText(fmt.Sprintf("%s v%s · %s", config.AppName, config.AppVersion, config.AppAuthor), "#C29AFF"),
 		mutedStyle.Render(config.AppEdition),
-
-		mutedStyle.Render(
-			"Type help for available commands.",
-		),
+		mutedStyle.Render("Type help for available commands."),
 	)
+	mark := renderWordmark(frame)
+	var banner string
+	switch {
+	case os.Getenv("NO_COLOR") != "":
+		banner = lipgloss.JoinVertical(lipgloss.Center, "", mark, "", metadata)
+	case width >= 118 && height >= 44:
+		banner = sideBySide(studioMoxy()[pose], mark, metadata)
+	case width >= 78 && height >= 22:
+		banner = sideBySide(detailedMoxy()[pose], mark, metadata)
+	default:
+		banner = lipgloss.JoinVertical(lipgloss.Center, strings.Join(welcomeWordmark(frame, pose), "\n"), metadata)
+	}
+	return lipgloss.PlaceHorizontal(width, lipgloss.Center, banner)
+}
 
-	banner := lipgloss.JoinVertical(
-		lipgloss.Center,
-		logo,
-		"",
-		metadata,
-	)
+func sideBySide(avatar []string, mark, metadata string) string {
+	right := lipgloss.JoinVertical(lipgloss.Center, mark, "", "", metadata)
+	return lipgloss.JoinHorizontal(lipgloss.Center, strings.Join(avatar, "\n"), "   ", right)
+}
 
-	return lipgloss.PlaceHorizontal(
-		width,
-		lipgloss.Center,
-		banner,
-	)
+func welcomeText(text, color string) string {
+	return lipgloss.NewStyle().Foreground(lipgloss.Color(color)).Render(text)
 }
 
 // renderCompactBanner displays essential application details.

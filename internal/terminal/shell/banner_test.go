@@ -11,7 +11,7 @@ import (
 )
 
 func TestFullBanner(t *testing.T) {
-	banner := ansi.Strip(renderBanner(100))
+	banner := ansi.Strip(renderBanner(100, 30))
 
 	assert.Contains(t, banner, config.AppName)
 	assert.Contains(t, banner, config.AppVersion)
@@ -23,7 +23,7 @@ func TestFullBanner(t *testing.T) {
 }
 
 func TestCompactBanner(t *testing.T) {
-	banner := ansi.Strip(renderBanner(45))
+	banner := ansi.Strip(renderBanner(45, 30))
 
 	assert.Contains(t, banner, config.AppName)
 	assert.Contains(t, banner, config.AppVersion)
@@ -33,7 +33,7 @@ func TestCompactBanner(t *testing.T) {
 }
 
 func TestMinimalBanner(t *testing.T) {
-	banner := ansi.Strip(renderBanner(25))
+	banner := ansi.Strip(renderBanner(25, 30))
 
 	assert.Contains(t, banner, config.AppName)
 	assert.NotContains(t, banner, config.AppTagline)
@@ -57,7 +57,7 @@ func TestBannerWidthBoundaries(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			banner := ansi.Strip(renderBanner(tt.width))
+			banner := ansi.Strip(renderBanner(tt.width, 30))
 
 			if tt.full {
 				assert.Contains(t, banner, config.AppEdition)
@@ -82,7 +82,7 @@ func TestBannerRespectsTerminalWidth(t *testing.T) {
 	}
 
 	for _, width := range widths {
-		banner := renderBanner(width)
+		banner := renderBanner(width, 30)
 
 		assert.LessOrEqual(
 			t,
@@ -96,36 +96,36 @@ func TestBannerRespectsTerminalWidth(t *testing.T) {
 
 func TestBannerHandlesZeroWidth(t *testing.T) {
 	assert.NotPanics(t, func() {
-		renderBanner(0)
+		renderBanner(0, 30)
 	})
 }
 
 func TestBannerHandlesNegativeWidth(t *testing.T) {
 	assert.NotPanics(t, func() {
-		renderBanner(-10)
+		renderBanner(-10, 30)
 	})
 }
 
 func TestBannerIsDeterministic(t *testing.T) {
-	first := renderBanner(80)
-	second := renderBanner(80)
+	first := renderBanner(80, 30)
+	second := renderBanner(80, 30)
 
 	assert.Equal(t, first, second)
 }
 
 func TestBannerRestoresAfterResize(t *testing.T) {
-	original := renderBanner(100)
+	original := renderBanner(100, 30)
 
-	renderBanner(45)
-	renderBanner(20)
+	renderBanner(45, 30)
+	renderBanner(20, 30)
 
-	restored := renderBanner(100)
+	restored := renderBanner(100, 30)
 
 	assert.Equal(t, original, restored)
 }
 
 func TestMinimalBannerFallback(t *testing.T) {
-	banner := ansi.Strip(renderBanner(1))
+	banner := ansi.Strip(renderBanner(1, 30))
 
 	assert.Equal(t, "S", banner)
 }
