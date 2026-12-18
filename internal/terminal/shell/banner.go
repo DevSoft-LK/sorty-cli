@@ -56,8 +56,6 @@ func renderFullBanner(width int) string {
 
 		mutedStyle.Render(config.AppEdition),
 
-		successStyle.Render("● Virtual mode — prototype"),
-
 		mutedStyle.Render(
 			"Type help for available commands.",
 		),
@@ -91,8 +89,6 @@ func renderCompactBanner(width int) string {
 		mutedStyle.Render(
 			"v"+config.AppVersion+" · "+config.AppAuthor,
 		),
-
-		successStyle.Render("● Virtual mode"),
 
 		mutedStyle.Render("Type help for commands."),
 	)

@@ -18,7 +18,7 @@ func TestFullBanner(t *testing.T) {
 	assert.Contains(t, banner, config.AppAuthor)
 	assert.Contains(t, banner, config.AppTagline)
 	assert.Contains(t, banner, config.AppEdition)
-	assert.Contains(t, banner, "Virtual mode")
+	assert.NotContains(t, banner, "Virtual mode")
 	assert.Contains(t, banner, "Type help")
 }
 
@@ -28,7 +28,7 @@ func TestCompactBanner(t *testing.T) {
 	assert.Contains(t, banner, config.AppName)
 	assert.Contains(t, banner, config.AppVersion)
 	assert.Contains(t, banner, config.AppTagline)
-	assert.Contains(t, banner, "Virtual mode")
+	assert.NotContains(t, banner, "Virtual mode")
 	assert.NotContains(t, banner, config.AppEdition)
 }
 

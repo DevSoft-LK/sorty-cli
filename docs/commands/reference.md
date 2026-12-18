@@ -53,7 +53,7 @@ are outside the initial release scope.
 | date | date | Display local date and time | Planned P0 |
 | exit | exit | Close Sorty CLI | Prototype |
 | version | version | Display application version | Prototype |
-| about | about | Display application information | Prototype |
+| about | about | Display application information and the virtual mode prototype notice | Prototype |
 
 The current prototype supports help without command arguments.
 

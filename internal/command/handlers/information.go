@@ -49,6 +49,8 @@ func About(
 			"Filesystem   " + config.AppMode,
 			"License      MIT",
 			"",
+			"● Virtual mode — prototype",
+			"",
 			"Built with Go, Bubble Tea and SQLite.",
 			"",
 			"Type help to explore available commands.",

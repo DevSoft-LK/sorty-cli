@@ -21,6 +21,10 @@ func TestAboutMetadata(t *testing.T) {
 	if err != nil || got.Status != command.StatusInfo || got.Message != config.AppName {
 		t.Fatalf("%+v %v", got, err)
 	}
+	const status = "● Virtual mode — prototype"
+	if count := strings.Count(strings.Join(got.Lines, "\n"), status); count != 1 {
+		t.Errorf("expected one virtual mode notice, got %d", count)
+	}
 	text := strings.Join(strings.Fields(strings.Join(got.Lines, " ")), " ")
 	for _, part := range []string{config.AppTagline, "Version " + config.AppVersion, "Edition " + config.AppEdition, "Developer " + config.AppAuthor, "Filesystem " + config.AppMode, "License MIT"} {
 		if !strings.Contains(text, part) {

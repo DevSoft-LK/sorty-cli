@@ -25,7 +25,7 @@ func Run() error {
 
 	model := NewModel(commandDispatcher)
 
-	program := tea.NewProgram(model)
+	program := tea.NewProgram(newWelcomeModel(model))
 
 	_, err := program.Run()
 
