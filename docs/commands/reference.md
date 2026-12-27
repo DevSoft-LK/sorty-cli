@@ -46,6 +46,7 @@ are outside the initial release scope.
 
 | Command | Usage | Description | Status |
 |---|---|---|---|
+| hi | hi | Greet Moxy AI and trigger a wave | Prototype |
 | help | help [command] | Display command help | Prototype |
 | clear | clear | Clear terminal output | Planned P0 |
 | history | history | Display command history | Planned P0 |
@@ -55,7 +56,7 @@ are outside the initial release scope.
 | version | version | Display application version | Prototype |
 | about | about | Display application information and the virtual mode prototype notice | Prototype |
 
-The current prototype supports help without command arguments.
+Type `hi` or `Hi` for a greeting. Use `help hi` for command details.
 
 ## Organization Commands
 

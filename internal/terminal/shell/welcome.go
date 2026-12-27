@@ -50,11 +50,21 @@ func (w welcomeModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		key, pressed := msg.(tea.KeyPressMsg)
 		if pressed && key.Code == tea.KeyEnter && strings.TrimSpace(previous) != "" {
-			pose := moxyRest
-			if m.lastStatus == command.StatusSuccess || m.lastStatus == command.StatusInfo {
-				pose = moxyThumb
+			var frames []moxyFrame
+			switch {
+			case m.greeting:
+				frames = moxyGreeting[:]
+			case m.reaction != "":
+				const hold = 260 * time.Millisecond
+				frames = []moxyFrame{{moxyRest, hold}, {moxyBob, hold}, {moxyRest, hold}, {moxyBob, hold}, {moxyRest, hold}}
+				if m.lastStatus == command.StatusSuccess {
+					frames[0].pose = moxyThumb
+					frames[2].pose = moxyThumb
+				}
+			default:
+				frames = []moxyFrame{{moxyThumb, 900 * time.Millisecond}}
 			}
-			cmd = tea.Batch(cmd, w.moxy.play([]moxyFrame{{pose, 900 * time.Millisecond}}))
+			cmd = tea.Batch(cmd, w.moxy.play(frames))
 		} else if len(w.moxy.frames) == 0 {
 			cmd = tea.Batch(cmd, w.moxy.play(moxyIdle[:]))
 		}

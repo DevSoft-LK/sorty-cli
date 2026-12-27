@@ -427,7 +427,10 @@ func TestCompanionBelowHistory(t *testing.T) {
 	require.Equal(t, moxyThumb, w.moxy.pose())
 	run("orgnize")
 	m := w.Model.(Model)
-	require.Contains(t, m.companion(moxyRest), "?")
+	require.Equal(t, "?", m.reaction)
+	require.Contains(t, m.companion(moxyRest), marks["?"][0])
+	require.NotEqual(t, m.companion(moxyRest), m.companion(moxyBob))
+	require.Equal(t, strings.Count(m.companion(moxyBob), "\n"), 12)
 	require.NotContains(t, m.viewport.GetContent(), m.companion(moxyRest))
 	for range 4 {
 		run("help")
@@ -446,4 +449,20 @@ func TestCompanionBelowHistory(t *testing.T) {
 	run("cls")
 	require.Zero(t, w.Model.(Model).companionRows())
 	require.Contains(t, ansi.Strip(w.View().Content), config.AppTagline)
+}
+
+func TestHiWaves(t *testing.T) {
+	t.Setenv("NO_COLOR", "")
+	t.Setenv("SORTY_REDUCE_MOTION", "")
+	for _, name := range []string{"hi", "Hi", "HI"} {
+		m := resizeTestModel(t, newReadyTestModel(t), 90, 24)
+		m.input.SetValue(name)
+		next, _ := newWelcomeModel(m).Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+		w := next.(welcomeModel)
+		require.Contains(t, ansi.Strip(w.View().Content), "Hi! I am Moxy AI.")
+		require.Equal(t, moxyGreeting[:], w.moxy.frames)
+		m, _ = executeTestCommand(t, w.Model.(Model), "hi extra")
+		require.Equal(t, "!", m.reaction)
+		require.False(t, m.greeting)
+	}
 }

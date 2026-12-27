@@ -15,6 +15,7 @@ const (
 	moxyWaveIn
 	moxyBlink
 	moxyThumb
+	moxyBob // resting avatar with raised reaction symbol
 )
 
 type moxyFrame struct {

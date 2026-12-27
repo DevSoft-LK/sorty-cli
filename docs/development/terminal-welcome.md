@@ -19,7 +19,10 @@ versions use 12 rows. Narrower layouts omit the welcome avatar.
 After a command, the welcome banner gives way to scrollable history.
 One animated Moxy appears between the history and the live input, even
 when paging through earlier results. She gives a thumbs-up for success
-or information and shows a question mark for errors. At less than 20
+or information. Type `hi` for a wave. A cyan question mark flags unknown commands,
+an exclamation mark flags invalid arguments or warnings, a cross flags other
+errors and a check marks successful operations. Symbols bob twice when motion
+is enabled and the window has room. At less than 20
 rows or 27 columns the avatar becomes a single line. Below four rows
 or eleven columns it disappears. NO_COLOR also hides the avatar.
 The live prompt and history both use Ask Moxy AI >. Narrow layouts

@@ -105,7 +105,9 @@ func errorResult(err error) command.Result {
 			return command.Cancelled(commandError.Error())
 		}
 
-		return command.Failure(commandError.Error())
+		result := command.Failure(commandError.Error())
+		result.Code = commandError.Code
+		return result
 	}
 
 	return command.Failure(

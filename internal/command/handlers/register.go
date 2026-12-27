@@ -9,6 +9,10 @@ import (
 func RegisterBuiltins(r *registry.Registry) error {
 	entries := []registry.Entry{
 		{
+			Definition: command.Definition{Name: "hi", Description: "Greet Moxy AI", Usage: "hi", Category: command.CategoryUtility, MaxArgs: 0},
+			Handler:    Hi,
+		},
+		{
 			Definition: command.Definition{
 				Name:        "help",
 				Description: "Display available commands or command details",

@@ -15,6 +15,10 @@ import (
 // Keep the live label stable while command results change its accent.
 func (m *Model) setPrompt(status command.ResultStatus) {
 	m.lastStatus = status
+	if status == "" {
+		m.reaction = ""
+		m.greeting = false
+	}
 	label := prompt
 	switch width := m.viewport.Width(); {
 	case width < 4:
@@ -66,21 +70,39 @@ func (m Model) companionRows() int {
 }
 
 func (m Model) companion(pose moxyPose) string {
+	raised := pose == moxyBob
+	if raised {
+		pose = moxyRest
+	}
 	rows := m.companionRows()
 	if rows == 0 {
 		return ""
 	}
 	if rows == 1 {
 		faces := [...]string{"[o.o]", "[o.o]/", "[^.^]/", "[^.^]\\", "[-.-]", "[^.^] +"}
-		if m.lastStatus == command.StatusError {
-			return warningStyle.Render("[o.o] ?") + "\n"
+		if m.reaction != "" {
+			return accentStyle.Render("[o.o] ") + welcomeText(m.reaction, "#53E4F2") + "\n"
 		}
 		return accentStyle.Render(faces[pose]) + "\n"
 	}
-	lines := bannerMoxy(m.viewport.Width()-2, pose)
-	if m.lastStatus == command.StatusError {
+	space := 2
+	if m.viewport.Width() >= 32 {
+		space = 8
+	}
+	lines := bannerMoxy(m.viewport.Width()-space, pose)
+	if m.reaction != "" {
 		lines = append([]string(nil), lines...)
-		lines[1] += warningStyle.Render(" ?")
+		top := 2
+		if raised {
+			top--
+		}
+		if space == 2 {
+			lines[top] += welcomeText(" "+m.reaction, "#53E4F2")
+		} else {
+			for i, row := range marks[m.reaction] {
+				lines[top+i] += welcomeText(" "+row, "#53E4F2")
+			}
+		}
 	}
 	return strings.Join(lines, "\n") + "\n"
 }

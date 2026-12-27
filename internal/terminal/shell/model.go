@@ -50,6 +50,8 @@ type Model struct {
 	ready      bool
 	quitting   bool
 	lastStatus command.ResultStatus
+	reaction   string
+	greeting   bool
 }
 
 func NewModel(d *dispatcher.Dispatcher) Model {
@@ -171,6 +173,8 @@ func (m Model) executeCommand() (tea.Model, tea.Cmd) {
 	}
 
 	m.setPrompt(result.Status)
+	m.greeting = result.Action == command.ActionGreet
+	m.reaction = reactionFor(result)
 	commandLine := accentStyle.Render(prompt) + rawInput
 
 	rendered := renderResult(result)

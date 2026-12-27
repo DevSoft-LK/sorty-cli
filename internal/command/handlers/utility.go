@@ -8,6 +8,14 @@ import (
 	"github.com/DevSoft-LK/sorty-cli/internal/command"
 )
 
+// Hi greets the user offline.
+func Hi(ctx context.Context, _ []string) (command.Result, error) {
+	if err := ctx.Err(); err != nil {
+		return command.Result{}, err
+	}
+	return command.Result{Status: command.StatusInfo, Message: "Hi! I am Moxy AI.", Action: command.ActionGreet}, nil
+}
+
 // Echo displays the supplied arguments.
 func Echo(
 	ctx context.Context,

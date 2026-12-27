@@ -71,7 +71,7 @@ func TestHandlerErrors(t *testing.T) {
 		{"cancel", fmt.Errorf("wrapped: %w", context.Canceled), command.Cancelled("Command cancelled.")},
 		{"deadline", context.DeadlineExceeded, command.Cancelled("Command timed out.")},
 		{"user abort", command.NewError(command.ErrCancelled, "run", "Stopped"), command.Cancelled("run: Stopped")},
-		{"known failure", command.WrapError(command.ErrExecutionFailed, "run", "Failed", errors.New("private")), command.Failure("run: Failed")},
+		{"known failure", command.WrapError(command.ErrExecutionFailed, "run", "Failed", errors.New("private")), command.Result{Code: command.ErrExecutionFailed, Status: command.StatusError, Message: "run: Failed"}},
 		{"internal error", errors.New("private"), command.Failure("An unexpected error occurred while executing the command.")},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

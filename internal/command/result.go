@@ -19,10 +19,12 @@ const (
 	ActionNone  Action = ""
 	ActionClear Action = "clear"
 	ActionExit  Action = "exit"
+	ActionGreet Action = "greet"
 )
 
 // Result represents the structured outcome of a command.
 type Result struct {
+	Code    ErrorCode
 	Status  ResultStatus
 	Message string
 	Lines   []string
