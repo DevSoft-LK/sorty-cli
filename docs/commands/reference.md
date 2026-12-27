@@ -32,9 +32,16 @@ are outside the initial release scope.
 
 ## Filesystem Commands
 
+Run `ls` for the virtual root or `ls Downloads` for eight demo files.
+Names preserve spelling and match case-insensitively. Directories end in
+a slash. File sizes reflect the stored placeholder content in bytes.
+The first run creates the demo once in `%LOCALAPPDATA%\DevSoft\SortyCLI\sorty.db`
+on Windows. No command reads a matching location on the host.
+
+
 | Command | Usage | Description | Status |
 |---|---|---|---|
-| ls | ls [path] | List virtual directory entries | Planned P0 |
+| ls | ls [path] | List virtual directory entries | Prototype |
 | cd | cd <path> | Change working directory | Planned P0 |
 | pwd | pwd | Display working directory | Planned P0 |
 | mkdir | mkdir <name> | Create virtual directory | Planned P0 |
