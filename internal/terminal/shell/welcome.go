@@ -45,7 +45,7 @@ func (w welcomeModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	w.Model = next
 	m, ok := next.(Model)
 	if ok && m.ready && !m.quitting && !w.still && m.companionRows() > 0 {
-		if w.logo.frame != 0 {
+		if w.logo.frame != 0 || w.logo.waiting {
 			w.logo.start(0, false)
 		}
 		key, pressed := msg.(tea.KeyPressMsg)
@@ -80,7 +80,7 @@ func (w welcomeModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if len(w.moxy.frames) != 0 {
 			w.moxy.play(nil)
 		}
-		if w.logo.frame != 0 {
+		if w.logo.frame != 0 || w.logo.waiting {
 			w.logo.start(0, false)
 		}
 		return w, cmd
@@ -141,5 +141,6 @@ func (w welcomeModel) welcomeContent(content string, m Model) string {
 	if !ok {
 		return content
 	}
-	return renderFullBanner(m.viewport.Width(), m.height, w.logo.frame, w.moxy.pose()) + "\n" + tail
+	mark := animatedWordmark(w.logo.frame, !w.logo.typing)
+	return bannerWithMark(m.viewport.Width(), w.moxy.pose(), mark) + "\n" + tail
 }

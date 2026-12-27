@@ -30,6 +30,10 @@ func renderBanner(width, height int) string {
 
 // renderFullBanner displays the complete Sorty branding.
 func renderFullBanner(width, height, frame int, pose moxyPose) string {
+	return bannerWithMark(width, pose, renderWordmark(frame))
+}
+
+func bannerWithMark(width int, pose moxyPose, mark string) string {
 	metadata := lipgloss.JoinVertical(lipgloss.Center,
 		welcomeText(config.AppTagline, "#E6EAFF"),
 		"",
@@ -37,7 +41,6 @@ func renderFullBanner(width, height, frame int, pose moxyPose) string {
 		mutedStyle.Render(config.AppEdition),
 		mutedStyle.Render("Type help for available commands."),
 	)
-	mark := renderWordmark(frame)
 	if os.Getenv("NO_COLOR") != "" {
 		banner := lipgloss.JoinVertical(lipgloss.Center, "", mark, "", metadata)
 		return lipgloss.PlaceHorizontal(width, lipgloss.Center, banner)

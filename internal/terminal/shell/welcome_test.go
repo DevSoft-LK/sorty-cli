@@ -38,7 +38,7 @@ func TestLogoMotionRejectsStaleTicks(t *testing.T) {
 	require.NotNil(t, motion.start(3, false))
 	require.Nil(t, motion.advance(first))
 	require.Equal(t, 3, motion.frame)
-	for i := 1; i <= 5; i++ {
+	for i := 1; i <= rippleFrames; i++ {
 		if i == 1 {
 			motion.start(1, true)
 		}
@@ -46,6 +46,12 @@ func TestLogoMotionRejectsStaleTicks(t *testing.T) {
 		motion.advance(logoTick{serial: motion.serial, sweep: true})
 	}
 	require.Zero(t, motion.frame)
+	require.True(t, motion.waiting)
+	replay := logoTick{serial: motion.serial, sweep: true}
+	require.NotNil(t, motion.advance(replay))
+	require.Equal(t, 1, motion.frame)
+	motion.start(0, false)
+	require.Nil(t, motion.advance(replay))
 }
 
 func TestWelcomeTypingPreservesInput(t *testing.T) {
@@ -74,15 +80,37 @@ func TestWelcomeMotionAndResize(t *testing.T) {
 	next, _ := w.Update(tea.WindowSizeMsg{Width: 100, Height: 40})
 	w = next.(welcomeModel)
 	require.Equal(t, 1, w.logo.frame)
-	plain := ansi.Strip(w.View().Content)
-	for frame := 1; frame <= 5; frame++ {
+	plain := ansi.Strip(w.Model.View().Content)
+	for frame := 1; frame <= rippleFrames; frame++ {
 		w.logo.frame = frame
-		require.Equal(t, plain, ansi.Strip(w.View().Content))
+		view := ansi.Strip(w.View().Content)
+		if frame == 1 {
+			require.Equal(t, plain, view)
+		} else {
+			require.NotEqual(t, plain, view)
+		}
+		require.Equal(t, strings.Split(plain, "\n")[7:], strings.Split(view, "\n")[7:])
+		for _, line := range strings.Split(view, "\n") {
+			require.LessOrEqual(t, ansi.StringWidth(line), 99)
+		}
 	}
 	next, _ = w.Update(tea.WindowSizeMsg{Width: 25, Height: 15})
 	w = next.(welcomeModel)
 	require.Zero(t, w.logo.frame)
 	require.Equal(t, w.Model.View().Content, w.View().Content)
+}
+
+func TestRipplePreservesPixels(t *testing.T) {
+	count := func(mark string) int {
+		plain := ansi.Strip(mark)
+		return 2*strings.Count(plain, "█") + strings.Count(plain, "▀") + strings.Count(plain, "▄")
+	}
+	rest := renderWordmark(0)
+	for frame := 1; frame <= rippleFrames; frame++ {
+		mark := animatedWordmark(frame, true)
+		require.Equal(t, count(rest), count(mark), frame)
+		require.Equal(t, ansi.StringWidth(rest), ansi.StringWidth(mark))
+	}
 }
 
 func TestWelcomeStillAndScrolling(t *testing.T) {

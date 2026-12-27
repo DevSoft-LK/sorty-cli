@@ -1,8 +1,9 @@
 # Interactive welcome screen
 
-The full Sorty wordmark runs a short color sweep after the first usable
-window size and when Enter returns to an empty screen, including clear
-and cls. Each letter lights up for 240 ms. During rapid typing the newest
+The full Sorty wordmark ripples from S to y at startup and after clear
+or cls. Eleven 130 ms frames animate half-block strokes inside the original
+five rows. After eight seconds at rest the wave repeats on the idle banner.
+Typing interrupts the ripple. During rapid typing the newest
 highlight appears at most once every 320 ms. Input stays responsive.
 Set `SORTY_REDUCE_MOTION=1` before launch to keep the wordmark and
 banner avatar still.
