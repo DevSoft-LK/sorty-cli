@@ -32,7 +32,7 @@ Sorty CLI is designed to be:
 
 ## Application Preview
 
-![Sorty CLI Terminal Preview](docs/screenshots/sorty-terminal-preview.png)
+![Sorty CLI Terminal Preview](docs/screenrecords/sorty-terminal-preview.mp4)
 
 *Sorty CLI — Mozilla Challenge Edition. Initial interactive terminal prototype featuring the DevSoft Purple color palette.*
 
