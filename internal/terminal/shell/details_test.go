@@ -14,7 +14,8 @@ func TestDetailsBars(t *testing.T) {
 	r := command.Result{Message: "/Downloads", Details: &organization.Details{Files: 8, Folders: 1, Bytes: 345, Groups: []organization.Group{{Name: "Images", Count: 2}, {Name: "Documents", Count: 6}}}}
 	output := ansi.Strip(renderResult(r))
 	require.Contains(t, output, "Files 8   Folders 1   Size 345 B")
-	require.Contains(t, output, "▂▄◆·········")
+	require.Contains(t, output, "∼∼∼─────────")
+	require.Contains(t, output, "∼∼∼∼∼∼∼∼∼───")
 	require.Contains(t, output, "25.0%")
 	require.Contains(t, output, "75.0%")
 }
@@ -25,7 +26,7 @@ func TestDetailsLiveHint(t *testing.T) {
 	r := command.Result{Message: "/Downloads", Hint: hint, Details: &organization.Details{Files: 8, Groups: []organization.Group{{Name: "Documents", Count: 3}, {Name: "Images", Count: 2}}}}
 	out := ansi.Strip(renderResult(r))
 	require.NotContains(t, out, hint)
-	require.Contains(t, out, "/Downloads\n\nFiles 8   Folders 0   Size 0 B\n\nDocuments  ▂▄▆▄◆·······   3  37.5%\n\nImages")
+	require.Contains(t, out, "/Downloads\n\nFiles 8   Folders 0   Size 0 B\n\nDocuments  ∼∼∼∼∼───────   3  37.5%\n\nImages")
 	m := newReadyTestModel(t)
 	m.output.Append(out)
 	m.hint = hint

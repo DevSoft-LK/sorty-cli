@@ -305,9 +305,10 @@ func renderResult(result command.Result) string {
 		lines = append(lines, "", fmt.Sprintf("Files %d   Folders %d   Size %d B", d.Files, d.Folders, d.Bytes))
 		for _, group := range d.Groups {
 			fraction := float64(group.Count) / float64(d.Files)
-			filled := max(1, int(fraction*12+0.5))
-			body := string([]rune("▂▄▆▄▂▄▆▄▂▄▆")[:filled-1])
-			bar := welcomeText(body, "#53E4F2") + accentStyle.Render("◆") + mutedStyle.Render(strings.Repeat("·", 12-filled))
+			const width = 12
+			filled := max(1, int(fraction*width+0.5))
+			bar := welcomeText(strings.Repeat("∼", filled), "#C4BFFF") +
+				welcomeText(strings.Repeat("─", width-filled), "#8444CC")
 			lines = append(lines, "", fmt.Sprintf("%-10s %s %3d %5.1f%%", group.Name, bar, group.Count, 100*fraction))
 		}
 	}
