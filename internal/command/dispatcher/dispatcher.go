@@ -3,6 +3,8 @@ package dispatcher
 import (
 	"context"
 	"errors"
+	"strings"
+	"unicode"
 
 	"github.com/DevSoft-LK/sorty-cli/internal/command"
 	"github.com/DevSoft-LK/sorty-cli/internal/command/parser"
@@ -55,20 +57,41 @@ func (d *Dispatcher) ExecuteInvocation(
 	entry, exists := d.registry.Lookup(invocation.Name)
 
 	if !exists {
-		return errorResult(
+		result := errorResult(
 			command.NewError(
 				command.ErrUnknownCommand,
 				invocation.Name,
-				"Unknown command. Type help for available commands.",
+				"Unknown command.",
 			),
 		)
+		matches := d.registry.Suggest(invocation.Name)
+		switch len(matches) {
+		case 0:
+			result.Message += " Type help for available commands."
+		case 1:
+			result.Hint = "Did you mean: " + matches[0] + "?"
+			if invocation.Raw != "" {
+				line := []rune(invocation.Raw)
+				first := 0
+				for first < len(line) && unicode.IsSpace(line[first]) {
+					first++
+				}
+				start, end, _ := parser.CompletionToken(line, first)
+				result.Correction = string(line[:start]) + matches[0] + string(line[end:])
+			}
+		default:
+			result.Hint = "Did you mean one of these? " + strings.Join(matches, ", ")
+		}
+		return result
 	}
 
 	if err := validation.ValidateArguments(
 		entry.Definition,
 		invocation.Args,
 	); err != nil {
-		return errorResult(err)
+		result := errorResult(err)
+		result.Hint = "Try help " + entry.Definition.Name + " for usage."
+		return result
 	}
 
 	if err := ctx.Err(); err != nil {
@@ -81,7 +104,14 @@ func (d *Dispatcher) ExecuteInvocation(
 	)
 
 	if err != nil {
-		return errorResult(err)
+		result := errorResult(err)
+		if result.Code == command.ErrUnknownCommand && entry.Definition.Name == "help" && len(invocation.Args) == 1 {
+			if names := d.registry.Suggest(invocation.Args[0]); len(names) == 1 {
+				result.Hint = "Did you mean: help " + names[0] + "?"
+				result.Correction = "help " + names[0]
+			}
+		}
+		return result
 	}
 
 	return result

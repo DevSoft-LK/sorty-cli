@@ -43,6 +43,9 @@ func (d *Dispatcher) Complete(ctx context.Context, input string, cursor int) []C
 		}
 	} else {
 		matches = d.commandNames(prefix)
+		if len(matches) == 0 {
+			matches = d.registry.Suggest(prefix)
+		}
 	}
 	var result []Completion
 	for _, match := range matches {

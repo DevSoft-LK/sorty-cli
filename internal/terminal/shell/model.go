@@ -40,6 +40,7 @@ var (
 const prompt = "Ask Moxy AI > "
 
 type Model struct {
+	correction  string
 	completions []dispatcher.Completion
 	matchIndex  int
 	history     commandHistory
@@ -102,6 +103,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		return m, m.nextDownloadTick()
 	case tea.PasteMsg:
+		m.dismissCorrection()
 		m.completions = nil
 		if m.download != nil {
 			return m, nil
@@ -127,10 +129,21 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		if msg.Code == tea.KeyTab && msg.Mod == 0 {
+			if m.correction != "" && m.input.Value() == "" {
+				m.input.SetValue(m.correction)
+				m.input.CursorEnd()
+				m.dismissCorrection()
+				m.setPrompt("")
+				m.viewport.GotoBottom()
+				return m, nil
+			}
 			m.complete()
 			return m, nil
 		}
 		m.completions = nil
+		if m.correction != "" && (msg.Text != "" || msg.Code == tea.KeyUp || msg.Code == tea.KeyDown || msg.Code == tea.KeyEsc || msg.Code == tea.KeyEnter) {
+			m.dismissCorrection()
+		}
 		switch msg.String() {
 		case "up", "down":
 			m.recall(msg.String() == "up")
@@ -177,6 +190,13 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	}
 
 	return m, cmd
+}
+
+func (m *Model) dismissCorrection() {
+	if m.correction != "" {
+		m.correction, m.hint, m.reaction = "", "", ""
+		m.adjustViewportHeight()
+	}
 }
 
 func (m *Model) complete() {
@@ -241,6 +261,10 @@ func (m Model) executeCommand() (tea.Model, tea.Cmd) {
 
 	m.setPrompt(result.Status)
 	m.hint = result.Hint
+	if result.Correction != "" && len([]rune(result.Correction)) <= m.input.CharLimit {
+		m.correction = result.Correction
+		m.hint += " Press Tab to edit."
+	}
 	m.greeting = result.Action == command.ActionGreet
 	m.reaction = reactionFor(result)
 	commandLine := accentStyle.Render(prompt) + rawInput

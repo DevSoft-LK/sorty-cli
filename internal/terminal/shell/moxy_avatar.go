@@ -67,7 +67,7 @@ var miniFrames = sync.OnceValue(func() [3][6][]string {
 func (m Model) companionRows() int {
 	if m.hint != "" && m.height >= 4 && m.viewport.Width() >= 10 {
 		if m.sideHint() {
-			if m.height < 28 {
+			if m.height < 28 && !m.showHintMark() {
 				return 8
 			}
 			return 12
@@ -85,6 +85,10 @@ func (m Model) companionRows() int {
 
 func (m Model) sideHint() bool {
 	return m.height >= 20 && m.viewport.Width() >= 48 && os.Getenv("NO_COLOR") == ""
+}
+
+func (m Model) showHintMark() bool {
+	return m.reaction == "?" && m.viewport.Width() >= 68
 }
 
 func (m Model) compactHint() []string {
@@ -114,7 +118,20 @@ func (m Model) companion(pose moxyPose) string {
 			art = miniFrames()[2][pose]
 		}
 		lines := append([]string(nil), art...)
-		hint := strings.Split(ansi.Wrap(m.hint, m.viewport.Width()-lipgloss.Width(art[0])-3, ""), "\n")
+		if m.showHintMark() {
+			top := 2
+			if raised {
+				top--
+			}
+			for i := range lines {
+				mark := "       "
+				if i >= top && i-top < len(marks["?"]) {
+					mark = marks["?"][i-top]
+				}
+				lines[i] += welcomeText(" "+mark, "#53E4F2")
+			}
+		}
+		hint := strings.Split(ansi.Wrap(m.hint, m.viewport.Width()-lipgloss.Width(lines[0])-3, ""), "\n")
 		hint = hint[:min(len(hint), len(lines)-1)]
 		top := (len(lines) - len(hint) - 1) / 2
 		lines[top] += "   " + accentStyle.Render("Moxy AI")

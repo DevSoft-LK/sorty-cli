@@ -30,14 +30,15 @@ const (
 
 // Result represents the structured outcome of a command.
 type Result struct {
-	Download *Download
-	Hint     string // Live assistant guidance, excluded from command history.
-	Details  *organization.Details
-	Code     ErrorCode
-	Status   ResultStatus
-	Message  string
-	Lines    []string
-	Action   Action
+	Correction string // Editable suggestion. Never dispatched automatically.
+	Download   *Download
+	Hint       string // Live assistant guidance, excluded from command history.
+	Details    *organization.Details
+	Code       ErrorCode
+	Status     ResultStatus
+	Message    string
+	Lines      []string
+	Action     Action
 }
 
 // Download defers the virtual write until playback completes.

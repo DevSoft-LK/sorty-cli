@@ -141,9 +141,17 @@ Organization requires a valid preview and explicit confirmation.
 
 | Command | Proposed Usage | Description | Status |
 |---|---|---|---|
-| moxyai | moxyai [message] | Interact with simulated assistant | Planned P0 |
+| moxyai | moxyai [message] | Ask for offline command guidance | Prototype |
 | mozkit | mozkit | Display MozKit tribute | Planned P0 |
 | download | download <name> | Simulate a download into /Downloads | Prototype |
+
+Moxy AI uses local rules and registered commands. Try `moxyai how do I sort files?`,
+`moxyai undo` or `moxyai orgnize`. Asking for advice never runs the suggested command.
+
+After a typo like `orgnize`, press Tab at the empty prompt to edit a unique
+suggestion. Review any preserved arguments before pressing Enter. Esc dismisses
+the correction. Tied matches are shown as choices. Tab while editing a command
+tries normal prefix completion first, then close spellings.
 
 Try `download "My Notes.pdf"` from any folder. A lavender sine wave travels
 along the filled portion of the bar. Set `SORTY_REDUCE_MOTION=1` to keep

@@ -9,6 +9,10 @@ import (
 func RegisterBuiltins(r *registry.Registry) error {
 	entries := []registry.Entry{
 		{
+			Definition: command.Definition{Name: "moxyai", Description: "Ask Moxy AI for offline command suggestions", Usage: "moxyai [message]", Category: command.CategoryAssistant, MaxArgs: command.UnlimitedArguments},
+			Handler:    MoxyAI(r),
+		},
+		{
 			Definition: command.Definition{Name: "history", Aliases: []string{"hist"}, Usage: "history", Description: "List recent session commands (Up/Down to recall)", Category: command.CategoryUtility},
 			Handler:    History,
 		},
