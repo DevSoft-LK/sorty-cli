@@ -5,11 +5,11 @@
 A modern, offline-first, interactive terminal and file organizer
 developed by DevSoft.
 
-![Version](https://img.shields.io/badge/version-0.1.0-7047C8)
-![Go](https://img.shields.io/badge/Go-1.27.5-00ADD8)
-![License](https://img.shields.io/badge/license-MIT-green)
-![Platform](https://img.shields.io/badge/platform-Windows-blue)
-![Status](https://img.shields.io/badge/status-in_development-orange)
+![Version](https://img.shields.io/badge/version-0.1.0-7047C8?style=for-the-badge&logo=semanticrelease&logoColor=white)
+![Go](https://img.shields.io/badge/Go-1.27.5-00ADD8?style=for-the-badge&logo=go&logoColor=white)
+![License](https://img.shields.io/badge/license-MIT-green?style=for-the-badge&logo=opensourceinitiative&logoColor=white)
+![Platform](https://img.shields.io/badge/platform-Windows-blue?style=for-the-badge&logo=windows&logoColor=white)
+![Status](https://img.shields.io/badge/status-in_development-orange?style=for-the-badge&logo=git&logoColor=white)
 
 ## Overview
 
