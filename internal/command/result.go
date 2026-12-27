@@ -26,6 +26,7 @@ const (
 	ActionHistory Action = "history"
 	ActionExit    Action = "exit"
 	ActionGreet   Action = "greet"
+	ActionMozKit  Action = "mozkit"
 )
 
 // Result represents the structured outcome of a command.

@@ -10,6 +10,7 @@ The project intends to follow Semantic Versioning.
 
 ### Added
 
+- Read-only `mozkit` action overview for pending virtual sorts, inspired by MozKit.
 - Initial Go application structure.
 - Application entry point.
 - Bootstrap package.
@@ -63,7 +64,6 @@ Planned capabilities:
 - Transactional organization.
 - Undo operations.
 - MoxyAI offline assistant.
-- MozKit tribute.
 - Sorty Wave animation.
 - Simulated download command.
 

@@ -364,6 +364,9 @@ func (m Model) viewWithPose(pose moxyPose) tea.View {
 }
 
 func renderResult(result command.Result) string {
+	if result.Action == command.ActionMozKit {
+		return renderMozKit(result)
+	}
 	var lines []string
 
 	if result.Message != "" {

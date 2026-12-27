@@ -142,8 +142,16 @@ Organization requires a valid preview and explicit confirmation.
 | Command | Proposed Usage | Description | Status |
 |---|---|---|---|
 | moxyai | moxyai [message] | Ask for offline command guidance | Prototype |
-| mozkit | mozkit | Display MozKit tribute | Planned P0 |
+| mozkit | mozkit | Inspect a pending virtual sort action by action | Prototype |
 | download | download <name> | Simulate a download into /Downloads | Prototype |
+
+Sorty's `mozkit` command adapts the action overview in
+[MozKit by the Mozilla Campus Club of SLIIT](https://github.com/Mozilla-Campus-Club-of-SLIIT/mozkit).
+Run `sot /Downloads`, then `mozkit`. CREATE marks a new folder and MOVE
+shows each proposed destination relative to the preview folder. The overview
+reads the saved plan without applying it. Without a pending plan it shows a
+walkthrough. Use `organize --cancel` to discard the plan or
+`organize --confirm` to revalidate and apply it.
 
 Moxy AI uses local rules and registered commands. Try `moxyai how do I sort files?`,
 `moxyai undo` or `moxyai orgnize`. Asking for advice never runs the suggested command.

@@ -28,6 +28,7 @@ func RegisterFilesystem(r *registry.Registry, store filesystem.Store) error {
 		min, max                 int
 	}{
 		{"ls", "ls [path]", "List virtual files and folders", 0, 1},
+		{"mozkit", "mozkit", "Inspect pending sort actions in a MozKit-inspired overview", 0, 0},
 		{"download", "download <name>", "Simulate a download into /Downloads (Esc cancels)", 1, 1},
 		{"det", "det [path]", "Show folder size and file categories", 0, 1},
 		{"sot", "sot [path]", "Preview sorting and conflicts without moving files", 0, 1},
@@ -40,7 +41,7 @@ func RegisterFilesystem(r *registry.Registry, store filesystem.Store) error {
 		{"cat", "cat <file>", "Display virtual text content", 1, 1},
 	} {
 		def := command.Definition{Name: spec.name, Usage: spec.usage, Description: spec.description, Category: command.CategoryFilesystem, MinArgs: spec.min, MaxArgs: spec.max}
-		if spec.name == "download" {
+		if spec.name == "download" || spec.name == "mozkit" {
 			def.Category = command.CategoryChallenge
 		}
 		if spec.name == "det" {
@@ -124,6 +125,9 @@ func (s *session) execute(ctx context.Context, name, input string) (command.Resu
 	}
 	if name == "pwd" {
 		return command.Info(s.cwd), nil
+	}
+	if name == "mozkit" {
+		return mozkitOverview(s.pending), nil
 	}
 	if name == "download" {
 		return s.download(ctx, input)

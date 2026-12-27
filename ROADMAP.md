@@ -204,10 +204,10 @@ internet connections or autonomous command execution.
 
 ### MozKit Tribute
 
-- [ ] Original terminal tribute design
-- [ ] MozKit project acknowledgment
-- [ ] Styled tribute output
-- [ ] mozkit command integration
+- [x] Original terminal tribute design
+- [x] MozKit project acknowledgment
+- [x] Styled tribute output
+- [x] mozkit command integration
 
 ### Sorty Wave
 

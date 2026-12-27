@@ -47,6 +47,7 @@ The project is currently under active development.
 
 ### Implemented
 
+- [MozKit](https://github.com/Mozilla-Campus-Club-of-SLIIT/mozkit)-inspired action overview. Run `sot /Downloads`, then `mozkit` to inspect each planned virtual folder creation and file move. Inspired by the Mozilla Campus Club of SLIIT's preview-before-execution workflow.
 - Go application foundation
 - Interactive terminal prototype
 - Animated MoxyAI welcome banner and responsive prompt
@@ -66,7 +67,6 @@ The project is currently under active development.
 - Transactional file organization
 - Undo operations
 - MoxyAI offline assistant
-- MozKit tribute
 - Sorty Wave animated progress indicator
 - Command history
 - Simulated download command
@@ -187,7 +187,7 @@ roadmap before proposing significant changes.
 ## Acknowledgements
 
 - SLIIT Mozilla Campus Club
-- MozKit
+- [MozKit by the Mozilla Campus Club of SLIIT](https://github.com/Mozilla-Campus-Club-of-SLIIT/mozkit)
 - Charm ecosystem
 - Go community
 - SQLite community
