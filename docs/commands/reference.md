@@ -32,7 +32,22 @@ are outside the initial release scope.
 
 ## Filesystem Commands
 
-Run `ls` for the virtual root or `ls Downloads` for eight demo files.
+Each session starts at `/`. Use `cd ..` to move up one level or `cd /` to return
+to the root. Quote names with spaces. New folders and empty files persist
+across sessions. Their parent must exist, and existing entries are never
+overwritten. An empty file produces no text with `cat`.
+
+```text
+cd Projects
+mkdir "My Notes"
+cd "My Notes"
+touch Draft.txt
+pwd
+ls
+cat "/Downloads/Lecture Notes.pdf"
+```
+
+Run `ls` for the current folder, `ls /` for the root or `ls /Downloads` for eight demo files.
 Names preserve spelling and match case-insensitively. Directories end in
 a slash. File sizes reflect the stored placeholder content in bytes.
 The first run creates the demo once in `%LOCALAPPDATA%\DevSoft\SortyCLI\sorty.db`
@@ -42,11 +57,11 @@ on Windows. No command reads a matching location on the host.
 | Command | Usage | Description | Status |
 |---|---|---|---|
 | ls | ls [path] | List virtual directory entries | Prototype |
-| cd | cd <path> | Change working directory | Planned P0 |
-| pwd | pwd | Display working directory | Planned P0 |
-| mkdir | mkdir <name> | Create virtual directory | Planned P0 |
-| touch | touch <name> | Create virtual file | Planned P0 |
-| cat | cat <file> | Display virtual file content | Planned P0 |
+| cd | cd <path> | Change working directory | Prototype |
+| pwd | pwd | Display working directory | Prototype |
+| mkdir | mkdir <path> | Create virtual directory | Prototype |
+| touch | touch <path> | Create virtual file | Prototype |
+| cat | cat <file> | Display virtual file content | Prototype |
 | tree | tree [path] | Display directory hierarchy | Planned P1 |
 
 ## Utility Commands
@@ -81,10 +96,10 @@ Planned workflow:
 
 ```text
 Ask Moxy AI > cd downloads
-sorty /downloads > ls
-sorty /downloads > preview
-sorty /downloads > organize
-sorty /downloads > undo
+Ask Moxy AI > ls
+Ask Moxy AI > preview
+Ask Moxy AI > organize
+Ask Moxy AI > undo
 ```
 
 Organization requires a valid preview and explicit confirmation.

@@ -4,29 +4,115 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"path"
+	"strings"
+	"unicode"
 
 	"github.com/DevSoft-LK/sorty-cli/internal/command"
 	"github.com/DevSoft-LK/sorty-cli/internal/command/registry"
 	"github.com/DevSoft-LK/sorty-cli/internal/filesystem"
 )
 
-func RegisterFilesystem(r *registry.Registry, store filesystem.Store) error {
-	return r.Register(command.Definition{Name: "ls", Usage: "ls [path]", Description: "List virtual files and folders", Category: command.CategoryFilesystem, MaxArgs: 1}, List(store))
+// Each shell owns a working directory, even when shells share a store.
+type session struct {
+	store filesystem.Store
+	cwd   string
 }
 
-func List(store filesystem.Store) command.Handler {
+func RegisterFilesystem(r *registry.Registry, store filesystem.Store) error {
+	s := &session{store: store, cwd: "/"}
+	for _, spec := range []struct {
+		name, usage, description string
+		min, max                 int
+	}{
+		{"ls", "ls [path]", "List virtual files and folders", 0, 1},
+		{"pwd", "pwd", "Show the current virtual folder", 0, 0},
+		{"cd", "cd <path>", "Change the current virtual folder", 1, 1},
+		{"mkdir", "mkdir <path>", "Create a virtual folder", 1, 1},
+		{"touch", "touch <path>", "Create an empty virtual file", 1, 1},
+		{"cat", "cat <file>", "Display virtual text content", 1, 1},
+	} {
+		def := command.Definition{Name: spec.name, Usage: spec.usage, Description: spec.description, Category: command.CategoryFilesystem, MinArgs: spec.min, MaxArgs: spec.max}
+		if err := r.Register(def, s.handler(spec.name)); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (s *session) handler(name string) command.Handler {
 	return func(ctx context.Context, args []string) (command.Result, error) {
-		input := "/"
+		input := "."
 		if len(args) > 0 {
 			input = args[0]
 		}
-		nodes, err := store.List(ctx, input)
+		result, err := s.execute(ctx, name, input)
+		if err == nil {
+			return result, nil
+		}
+		message := "Virtual filesystem operation failed."
+		var problem *filesystem.FileSystemError
+		if errors.As(err, &problem) {
+			message = problem.Error()
+		}
+		return command.Result{}, command.WrapError(command.ErrExecutionFailed, name, message, err)
+	}
+}
+
+func (s *session) execute(ctx context.Context, name, input string) (command.Result, error) {
+	if err := ctx.Err(); err != nil {
+		return command.Result{}, err
+	}
+	if name == "pwd" {
+		return command.Info(s.cwd), nil
+	}
+	full, err := filesystem.ResolvePath(s.cwd, input)
+	if err != nil {
+		return command.Result{}, err
+	}
+	switch name {
+	case "cd":
+		dir, err := s.store.DirectoryPath(ctx, full)
 		if err != nil {
-			var problem *filesystem.FileSystemError
-			if errors.As(err, &problem) {
-				return command.Result{}, command.WrapError(command.ErrExecutionFailed, "ls", problem.Error(), err)
+			return command.Result{}, err
+		}
+		s.cwd = dir
+		return command.Info(dir), nil
+	case "mkdir", "touch":
+		// Reject a navigation token as the new name before using the resolved path.
+		_, leaf := path.Split(input)
+		if err := filesystem.ValidateName(leaf); err != nil {
+			return command.Result{}, err
+		}
+		if name == "mkdir" {
+			_, err = s.store.Mkdir(ctx, full)
+		} else {
+			_, err = s.store.CreateFile(ctx, full, nil)
+		}
+		if err != nil {
+			return command.Result{}, err
+		}
+		return command.Success("Created " + full), nil
+	case "cat":
+		data, err := s.store.ReadFile(ctx, full)
+		if err != nil {
+			return command.Result{}, err
+		}
+		// File bytes must never become terminal escape sequences.
+		text := strings.Map(func(r rune) rune {
+			if unicode.IsControl(r) && r != '\n' && r != '\t' {
+				return '�'
 			}
-			return command.Result{}, command.WrapError(command.ErrExecutionFailed, "ls", "Cannot list virtual folder.", err)
+			return r
+		}, strings.ReplaceAll(string(data), "\r\n", "\n"))
+		return command.Info(text), nil
+	case "ls":
+		nodes, err := s.store.List(ctx, full)
+		if err != nil {
+			return command.Result{}, err
+		}
+		if len(nodes) == 0 {
+			return command.Info("Empty folder."), nil
 		}
 		lines := make([]string, 0, len(nodes))
 		for _, n := range nodes {
@@ -36,9 +122,7 @@ func List(store filesystem.Store) command.Handler {
 				lines = append(lines, fmt.Sprintf("%s  (%d B)", n.Name, n.Size))
 			}
 		}
-		if len(lines) == 0 {
-			return command.Info("Empty folder."), nil
-		}
 		return command.Result{Status: command.StatusInfo, Lines: lines}, nil
 	}
+	return command.Result{}, fmt.Errorf("unsupported filesystem command %q", name)
 }

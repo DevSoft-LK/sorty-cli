@@ -42,30 +42,50 @@ type queryer interface {
 }
 
 func lookup(ctx context.Context, q queryer, input string) (fs.Node, error) {
+	n, _, err := resolveNode(ctx, q, input)
+	return n, err
+}
+
+// DirectoryPath returns the stored spelling of every path component.
+func (w *Workspace) DirectoryPath(ctx context.Context, input string) (string, error) {
+	n, full, err := resolveNode(ctx, w.db, input)
+	if err != nil {
+		return "", err
+	}
+	if !n.IsDirectory() {
+		return "", fs.NewError(fs.ErrNotDirectory, "cd", input, "expected a folder")
+	}
+	return full, nil
+}
+
+func resolveNode(ctx context.Context, q queryer, input string) (fs.Node, string, error) {
 	full, err := fs.ResolvePath("/", input)
 	if err != nil {
-		return fs.Node{}, err
+		return fs.Node{}, "", err
 	}
 	n, err := scanNode(q.QueryRowContext(ctx, metadata+"WHERE id=1 AND parent_id IS NULL"))
 	if err != nil || full == "/" {
-		return n, err
+		return n, full, err
 	}
+	var canonical strings.Builder
 	for part := range strings.SplitSeq(full[1:], "/") {
 		if !n.IsDirectory() {
-			return fs.Node{}, fs.NewError(fs.ErrNotDirectory, "lookup", input, "expected a folder")
+			return fs.Node{}, "", fs.NewError(fs.ErrNotDirectory, "lookup", input, "expected a folder")
 		}
 		if err = fs.ValidateName(part); err != nil {
-			return fs.Node{}, err
+			return fs.Node{}, "", err
 		}
 		n, err = scanNode(q.QueryRowContext(ctx, metadata+"WHERE parent_id=? AND name_key=?", n.ID, nameKey(part)))
 		if errors.Is(err, sql.ErrNoRows) {
-			return fs.Node{}, fs.NewError(fs.ErrNotFound, "lookup", input, "entry not found")
+			return fs.Node{}, "", fs.NewError(fs.ErrNotFound, "lookup", input, "entry not found")
 		}
 		if err != nil {
-			return fs.Node{}, err
+			return fs.Node{}, "", err
 		}
+		canonical.WriteString("/")
+		canonical.WriteString(n.Name)
 	}
-	return n, nil
+	return n, canonical.String(), nil
 }
 
 func (w *Workspace) Stat(ctx context.Context, input string) (fs.Node, error) {
