@@ -72,7 +72,7 @@ The current prototype supports help without command arguments.
 Planned workflow:
 
 ```text
-sorty / > cd downloads
+Ask Moxy AI > cd downloads
 sorty /downloads > ls
 sorty /downloads > preview
 sorty /downloads > organize

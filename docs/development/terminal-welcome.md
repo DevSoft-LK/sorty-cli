@@ -14,16 +14,17 @@ so it also works where Sixel reports support but shows blank images.
 
 Allowing one column for wrapping, the banner uses 32 columns at terminal
 widths of 69 or more and 24 columns at widths of 61 through 68. Both
-versions use 12 rows. Narrower layouts omit the avatar. Scrolling away
-or switching to a narrow layout stops the animation.
-The live prompt reads `Ask Moxy AI >` and changes accent after commands.
-History keeps `sorty / >`. Narrow windows shorten the prompt to preserve editing space.
-With `NO_COLOR` set, the banner omits the pixel avatar. Run `about` to check virtual mode.
+versions use 12 rows. Narrower layouts omit the welcome avatar.
 
-The viewport stores a resting banner. The welcome model replaces that
-exact prefix only while it is fully visible. Animation keeps the same
-line count and leaves input, command output and scrolling to the shell.
-
+After a command, the welcome banner gives way to scrollable history.
+One animated Moxy appears between the history and the live input, even
+when paging through earlier results. She gives a thumbs-up for success
+or information and shows a question mark for errors. At less than 20
+rows or 27 columns the avatar becomes a single line. Below four rows
+or eleven columns it disappears. NO_COLOR also hides the avatar.
+The live prompt and history both use Ask Moxy AI >. Narrow layouts
+shorten the live label to preserve space for typing.
+Clear and cls restore the welcome banner and restart the greeting.
 ## Manual checks
 
 1. Run `go run ./cmd/sorty` in a Windows terminal at least 100 columns wide

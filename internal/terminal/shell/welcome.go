@@ -3,9 +3,11 @@ package shell
 import (
 	"os"
 	"strings"
+	"time"
 	"unicode/utf8"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/DevSoft-LK/sorty-cli/internal/command"
 )
 
 // welcomeModel decorates the inline view only. The shell owns focus, commands,
@@ -42,8 +44,24 @@ func (w welcomeModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	next, cmd := w.Model.Update(msg)
 	w.Model = next
 	m, ok := next.(Model)
+	if ok && m.ready && !m.quitting && !w.still && m.companionRows() > 0 {
+		if w.logo.frame != 0 {
+			w.logo.start(0, false)
+		}
+		key, pressed := msg.(tea.KeyPressMsg)
+		if pressed && key.Code == tea.KeyEnter && strings.TrimSpace(previous) != "" {
+			pose := moxyRest
+			if m.lastStatus == command.StatusSuccess || m.lastStatus == command.StatusInfo {
+				pose = moxyThumb
+			}
+			cmd = tea.Batch(cmd, w.moxy.play([]moxyFrame{{pose, 900 * time.Millisecond}}))
+		} else if len(w.moxy.frames) == 0 {
+			cmd = tea.Batch(cmd, w.moxy.play(moxyIdle[:]))
+		}
+		return w, cmd
+	}
 	if !ok || !m.ready || m.quitting || w.still ||
-		!m.viewport.AtTop() || m.viewport.Width() < fullBannerWidth {
+		!m.output.IsEmpty() || !m.viewport.AtTop() || m.viewport.Width() < fullBannerWidth {
 		if len(w.moxy.frames) != 0 {
 			w.moxy.play(nil)
 		}
@@ -85,6 +103,13 @@ func (w welcomeModel) View() tea.View {
 	// Do not print a prompt-only frame before the first window dimensions.
 	if !m.ready && !m.quitting {
 		return tea.NewView("")
+	}
+	if !m.output.IsEmpty() {
+		pose := w.moxy.pose()
+		if pose == moxyThumb && m.lastStatus == command.StatusError {
+			pose = moxyRest
+		}
+		return m.viewWithPose(pose)
 	}
 	view := m.View()
 	if !m.quitting && m.viewport.AtTop() && m.viewport.Width() >= fullBannerWidth &&

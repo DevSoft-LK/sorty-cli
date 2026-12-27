@@ -36,8 +36,7 @@ var (
 			Foreground(lipgloss.Color("#EF4444"))
 )
 
-const prompt = "sorty / > "
-const livePrompt = "Ask Moxy AI > "
+const prompt = "Ask Moxy AI > "
 
 type Model struct {
 	banner     string
@@ -57,7 +56,7 @@ func NewModel(d *dispatcher.Dispatcher) Model {
 	input := textinput.New()
 
 	input.Placeholder = "Enter a command..."
-	input.Prompt = accentStyle.Render(livePrompt)
+	input.Prompt = accentStyle.Render(prompt)
 	input.CharLimit = 256
 	input.Focus()
 
@@ -188,17 +187,11 @@ func (m Model) executeCommand() (tea.Model, tea.Cmd) {
 func (m *Model) refreshOutput() {
 	width := max(1, m.viewport.Width())
 
-	m.banner = renderBanner(width, m.height)
-	content := m.banner + "\n"
-
-	if !m.output.IsEmpty() {
-		wrappedOutput := ansi.Wrap(
-			m.output.Content(),
-			width,
-			"",
-		)
-
-		content += "\n" + wrappedOutput
+	m.banner = ""
+	content := ansi.Wrap(m.output.Content(), width, "")
+	if m.output.IsEmpty() {
+		m.banner = renderBanner(width, m.height)
+		content = m.banner + "\n"
 	}
 
 	m.viewport.SetContent(content)
@@ -207,7 +200,7 @@ func (m *Model) refreshOutput() {
 }
 
 func (m *Model) adjustViewportHeight() {
-	maxHeight := max(1, m.height-1)
+	maxHeight := max(1, m.height-1-m.companionRows())
 
 	contentHeight := m.viewport.TotalLineCount()
 
@@ -236,6 +229,10 @@ func (m *Model) resize() {
 }
 
 func (m Model) View() tea.View {
+	return m.viewWithPose(moxyRest)
+}
+
+func (m Model) viewWithPose(pose moxyPose) tea.View {
 	var content string
 
 	switch {
@@ -250,8 +247,7 @@ func (m Model) View() tea.View {
 		)
 
 	default:
-		content = m.viewport.View() + "\n" +
-			m.input.View()
+		content = m.viewport.View() + "\n" + m.companion(pose) + m.input.View()
 	}
 
 	view := tea.NewView(content)

@@ -137,13 +137,13 @@ func TestLiveMoxyPrompt(t *testing.T) {
 	m := newReadyTestModel(t)
 	require.Equal(t, "Ask Moxy AI > ", ansi.Strip(m.input.Prompt))
 	width := lipgloss.Width(m.input.Prompt)
-	for _, cmd := range []string{"about", "orgnize"} {
+	for _, cmd := range []string{"about", "orgnize", "another-unknown"} {
 		m, _ = executeTestCommand(t, m, cmd)
 		require.Equal(t, "Ask Moxy AI > ", ansi.Strip(m.input.Prompt))
 		require.Equal(t, width, lipgloss.Width(m.input.Prompt))
 		history := ansi.Strip(m.output.Content())
-		require.Contains(t, history, "sorty / > "+cmd)
-		require.NotContains(t, history, "Ask Moxy AI > ")
+		require.Contains(t, history, "Ask Moxy AI > "+cmd)
+		require.NotContains(t, history, "sorty / > ")
 		require.NotContains(t, history, "[virtual]")
 	}
 	next, _ := m.Update(tea.KeyPressMsg{Code: 'a', Text: "a"})

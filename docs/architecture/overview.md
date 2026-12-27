@@ -295,7 +295,7 @@ The live prompt includes a small MoxyAI face when space allows.
 The face reacts to command results. The base prompt shown in history is
 
 ```text
-sorty / >
+Ask Moxy AI >
 ```
 
 The `about` command reports the virtual filesystem mode.

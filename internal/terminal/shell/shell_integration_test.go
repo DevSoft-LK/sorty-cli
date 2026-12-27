@@ -403,11 +403,47 @@ func TestIntegrationCompleteSession(t *testing.T) {
 
 	assert.Contains(t, content, "FinalMessage")
 	assert.NotContains(t, content, "wrongcommand")
-	assert.Contains(t, content, config.AppTagline)
+	assert.NotContains(t, content, config.AppTagline)
 
 	// Exit the application.
 	m, cmd := executeTestCommand(t, m, "exit")
 
 	assert.True(t, m.quitting)
 	assert.NotNil(t, cmd)
+}
+
+func TestCompanionBelowHistory(t *testing.T) {
+	t.Setenv("NO_COLOR", "")
+	t.Setenv("SORTY_REDUCE_MOTION", "")
+	w := newWelcomeModel(resizeTestModel(t, newReadyTestModel(t), 90, 24))
+	send := func(msg tea.Msg) { next, _ := w.Update(msg); w = next.(welcomeModel) }
+	run := func(cmd string) {
+		m := w.Model.(Model)
+		m.input.SetValue(cmd)
+		w.Model = m
+		send(tea.KeyPressMsg{Code: tea.KeyEnter})
+	}
+	run("about")
+	require.Equal(t, moxyThumb, w.moxy.pose())
+	run("orgnize")
+	m := w.Model.(Model)
+	require.Contains(t, m.companion(moxyRest), "?")
+	require.NotContains(t, m.viewport.GetContent(), m.companion(moxyRest))
+	for range 4 {
+		run("help")
+	}
+	for _, code := range []rune{tea.KeyPgUp, tea.KeyPgDown} {
+		send(tea.KeyPressMsg{Code: code})
+		m = w.Model.(Model)
+		require.NotEmpty(t, w.moxy.frames)
+		v := w.View().Content
+		require.Equal(t, m.viewport.View()+"\n"+m.companion(w.moxy.pose())+m.input.View(), v)
+		require.LessOrEqual(t, strings.Count(v, "\n")+1, 24)
+		require.True(t, m.input.Focused())
+	}
+	send(tea.WindowSizeMsg{Width: 40, Height: 10})
+	require.Equal(t, 1, w.Model.(Model).companionRows())
+	run("cls")
+	require.Zero(t, w.Model.(Model).companionRows())
+	require.Contains(t, ansi.Strip(w.View().Content), config.AppTagline)
 }

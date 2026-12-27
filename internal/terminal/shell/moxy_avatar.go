@@ -15,7 +15,7 @@ import (
 // Keep the live label stable while command results change its accent.
 func (m *Model) setPrompt(status command.ResultStatus) {
 	m.lastStatus = status
-	label := livePrompt
+	label := prompt
 	switch width := m.viewport.Width(); {
 	case width < 4:
 		label = ""
@@ -53,6 +53,37 @@ var miniFrames = sync.OnceValue(func() [2][6][]string {
 	}
 	return frames
 })
+
+// Keep the live avatar outside the scrolling command history.
+func (m Model) companionRows() int {
+	if m.output.IsEmpty() || m.height < 4 || m.viewport.Width() < 10 || os.Getenv("NO_COLOR") != "" {
+		return 0
+	}
+	if m.height >= 20 && m.viewport.Width() >= 26 {
+		return 12
+	}
+	return 1
+}
+
+func (m Model) companion(pose moxyPose) string {
+	rows := m.companionRows()
+	if rows == 0 {
+		return ""
+	}
+	if rows == 1 {
+		faces := [...]string{"[o.o]", "[o.o]/", "[^.^]/", "[^.^]\\", "[-.-]", "[^.^] +"}
+		if m.lastStatus == command.StatusError {
+			return warningStyle.Render("[o.o] ?") + "\n"
+		}
+		return accentStyle.Render(faces[pose]) + "\n"
+	}
+	lines := bannerMoxy(m.viewport.Width()-2, pose)
+	if m.lastStatus == command.StatusError {
+		lines = append([]string(nil), lines...)
+		lines[1] += warningStyle.Render(" ?")
+	}
+	return strings.Join(lines, "\n") + "\n"
+}
 
 func pixelPair(top, bottom color.NRGBA) string {
 	if top.A == 0 && bottom.A == 0 {
