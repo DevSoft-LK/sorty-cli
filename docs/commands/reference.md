@@ -94,7 +94,7 @@ Type `hi` or `Hi` for a greeting. Use `help hi` for command details.
 |---|---|---|---|
 | scan | scan | Scan current directory | Planned P1 |
 | sot (alias preview) | sot [path] | Preview category folders and filename conflicts | Prototype |
-| organize | organize | Confirm and execute organization | Planned P0 |
+| organize | organize [--confirm\|--cancel] | Review, apply or discard the pending preview | Prototype |
 | undo | undo | Undo latest eligible organization | Planned P0 |
 | activity | activity | Display operation history | Planned P1 |
 
@@ -106,14 +106,19 @@ Only direct files are grouped. Existing folders keep their spelling.
 A file blocking a category folder or an occupied destination marks a conflict.
 The preview creates no folders and moves no files.
 
-Planned workflow once organize and undo are available:
+Only the latest conflict-free, nonempty preview in this shell can be applied.
+Use `organize` to check the pending folder or `organize --cancel` to discard it.
+Changing directory or starting another preview clears the previous plan.
+Confirmation is single-use. A changed source listing or a new destination
+collision cancels the entire transaction. Preview again before retrying.
+Confirmed moves persist in the virtual workspace. Undo is still planned.
 
 ```text
 Ask Moxy AI > cd downloads
 Ask Moxy AI > ls
 Ask Moxy AI > preview
-Ask Moxy AI > organize
-Ask Moxy AI > undo
+Ask Moxy AI > organize --confirm
+Ask Moxy AI > ls
 ```
 
 Organization requires a valid preview and explicit confirmation.

@@ -16,8 +16,9 @@ import (
 
 // Each shell owns a working directory, even when shells share a store.
 type session struct {
-	store filesystem.Store
-	cwd   string
+	store   filesystem.Store
+	cwd     string
+	pending *filesystem.MoveBatch
 }
 
 func RegisterFilesystem(r *registry.Registry, store filesystem.Store) error {
@@ -29,6 +30,7 @@ func RegisterFilesystem(r *registry.Registry, store filesystem.Store) error {
 		{"ls", "ls [path]", "List virtual files and folders", 0, 1},
 		{"det", "det [path]", "Show folder size and file categories", 0, 1},
 		{"sot", "sot [path]", "Preview sorting and conflicts without moving files", 0, 1},
+		{"organize", "organize [--confirm|--cancel]", "Review, confirm or cancel the last sorting preview", 0, 1},
 		{"pwd", "pwd", "Show the current virtual folder", 0, 0},
 		{"cd", "cd <path>", "Change the current virtual folder", 1, 1},
 		{"mkdir", "mkdir <path>", "Create a virtual folder", 1, 1},
@@ -39,8 +41,10 @@ func RegisterFilesystem(r *registry.Registry, store filesystem.Store) error {
 		if spec.name == "det" {
 			def.Aliases = []string{"details"}
 		}
-		if spec.name == "sot" {
+		if spec.name == "sot" || spec.name == "organize" {
 			def.Category = command.CategoryOrganization
+		}
+		if spec.name == "sot" {
 			def.Aliases = []string{"preview"}
 		}
 		if err := r.Register(def, s.handler(spec.name)); err != nil {
@@ -76,6 +80,12 @@ func (s *session) execute(ctx context.Context, name, input string) (command.Resu
 	if name == "pwd" {
 		return command.Info(s.cwd), nil
 	}
+	if name == "organize" {
+		return s.organize(ctx, input)
+	}
+	if name == "sot" {
+		s.pending = nil
+	}
 	full, err := filesystem.ResolvePath(s.cwd, input)
 	if err != nil {
 		return command.Result{}, err
@@ -95,7 +105,7 @@ func (s *session) execute(ctx context.Context, name, input string) (command.Resu
 			if err != nil {
 				return command.Result{}, err
 			}
-			return previewResult(dir, plan), nil
+			return s.previewResult(dir, nodes, plan), nil
 		}
 		d := organization.Inspect(nodes)
 		hint := "This folder is empty."
@@ -114,6 +124,7 @@ func (s *session) execute(ctx context.Context, name, input string) (command.Resu
 			return command.Result{}, err
 		}
 		s.cwd = dir
+		s.pending = nil
 		return command.Info(dir), nil
 	case "mkdir", "touch":
 		// Reject a navigation token as the new name before using the resolved path.

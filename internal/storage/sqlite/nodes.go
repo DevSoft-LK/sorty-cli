@@ -100,7 +100,15 @@ func (w *Workspace) List(ctx context.Context, input string) ([]fs.Node, error) {
 	if !dir.IsDirectory() {
 		return nil, fs.NewError(fs.ErrNotDirectory, "list", input, "expected a folder")
 	}
-	rows, err := w.db.QueryContext(ctx, metadata+"WHERE parent_id=? ORDER BY kind,name_key", dir.ID)
+	return children(ctx, w.db, dir.ID)
+}
+
+type rowsQueryer interface {
+	QueryContext(context.Context, string, ...any) (*sql.Rows, error)
+}
+
+func children(ctx context.Context, q rowsQueryer, parent fs.NodeID) ([]fs.Node, error) {
+	rows, err := q.QueryContext(ctx, metadata+"WHERE parent_id=? ORDER BY kind,name_key", parent)
 	if err != nil {
 		return nil, err
 	}
