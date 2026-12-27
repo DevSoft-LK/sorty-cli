@@ -54,6 +54,8 @@ type Model struct {
 	reaction   string
 	greeting   bool
 	hint       string
+	download   *command.Download
+	progress   int
 }
 
 func NewModel(d *dispatcher.Dispatcher) Model {
@@ -87,6 +89,19 @@ func (m Model) Init() tea.Cmd {
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
+	case downloadTick:
+		if m.quitting || m.download == nil || msg.job != m.download || msg.step != m.progress+1 {
+			return m, nil
+		}
+		m.progress = msg.step
+		if m.progress == downloadSteps {
+			return m.finishDownload(m.download.Finish(context.Background())), nil
+		}
+		return m, m.nextDownloadTick()
+	case tea.PasteMsg:
+		if m.download != nil {
+			return m, nil
+		}
 
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
@@ -99,6 +114,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 
 	case tea.KeyPressMsg:
+		if m.download != nil && msg.String() != "ctrl+c" {
+			if msg.Code == tea.KeyEsc {
+				r := command.Cancelled("Download cancelled.")
+				r.Hint = "I stopped the download. No file was created."
+				return m.finishDownload(r), nil
+			}
+			return m, nil
+		}
 		switch msg.String() {
 
 		case "ctrl+c":
@@ -189,6 +212,11 @@ func (m Model) executeCommand() (tea.Model, tea.Cmd) {
 
 	m.refreshOutput()
 
+	if result.Download != nil {
+		m.download = result.Download
+		m.progress = 0
+		return m, m.nextDownloadTick()
+	}
 	return m, nil
 }
 
@@ -255,7 +283,11 @@ func (m Model) viewWithPose(pose moxyPose) tea.View {
 		)
 
 	default:
-		content = m.viewport.View() + "\n" + m.companion(pose) + m.input.View()
+		line := m.input.View()
+		if m.download != nil {
+			line = m.downloadBar()
+		}
+		content = m.viewport.View() + "\n" + m.companion(pose) + line
 	}
 
 	view := tea.NewView(content)

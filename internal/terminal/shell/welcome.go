@@ -49,9 +49,14 @@ func (w welcomeModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			w.logo.start(0, false)
 		}
 		key, pressed := msg.(tea.KeyPressMsg)
-		if pressed && key.Code == tea.KeyEnter && strings.TrimSpace(previous) != "" {
+		finished := before.download != nil && m.download == nil
+		if finished || (pressed && key.Code == tea.KeyEnter && strings.TrimSpace(previous) != "") {
 			var frames []moxyFrame
 			switch {
+			case m.download != nil:
+				frames = []moxyFrame{{moxyLift, 800 * time.Millisecond}, {moxyBlink, 125 * time.Millisecond}, {moxyLift, 1800 * time.Millisecond}}
+			case finished && m.lastStatus == command.StatusCancelled:
+				frames = []moxyFrame{{moxyBlink, 125 * time.Millisecond}, {moxyRest, 500 * time.Millisecond}}
 			case m.greeting:
 				frames = moxyGreeting[:]
 			case m.reaction != "":

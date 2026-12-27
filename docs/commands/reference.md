@@ -138,10 +138,15 @@ Organization requires a valid preview and explicit confirmation.
 |---|---|---|---|
 | moxyai | moxyai [message] | Interact with simulated assistant | Planned P0 |
 | mozkit | mozkit | Display MozKit tribute | Planned P0 |
-| download | download <name> | Simulate download progress | Planned P0 |
+| download | download <name> | Simulate a download into /Downloads | Prototype |
 
-The download command does not access the internet or download
-actual files.
+Try `download "My Notes.pdf"` from any folder. A lavender sine wave travels
+along the filled portion of the bar. Set `SORTY_REDUCE_MOTION=1` to keep
+the wave still while the percentage advances. Press Esc during progress
+to cancel. Only a completed simulation creates a small text placeholder
+in virtual `/Downloads`. Inspect it with `cat "/Downloads/My Notes.pdf"`
+or include it in `sot /Downloads`. Existing entries are never overwritten.
+Use a single filename. URLs and paths are rejected. No network requests are made.
 
 ## Configuration Commands
 

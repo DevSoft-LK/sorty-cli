@@ -1,6 +1,9 @@
 package command
 
-import "github.com/DevSoft-LK/sorty-cli/internal/organization"
+import (
+	"context"
+	"github.com/DevSoft-LK/sorty-cli/internal/organization"
+)
 
 // ResultStatus represents the outcome of a command.
 type ResultStatus string
@@ -26,13 +29,19 @@ const (
 
 // Result represents the structured outcome of a command.
 type Result struct {
-	Hint    string // Live assistant guidance, excluded from command history.
-	Details *organization.Details
-	Code    ErrorCode
-	Status  ResultStatus
-	Message string
-	Lines   []string
-	Action  Action
+	Download *Download
+	Hint     string // Live assistant guidance, excluded from command history.
+	Details  *organization.Details
+	Code     ErrorCode
+	Status   ResultStatus
+	Message  string
+	Lines    []string
+	Action   Action
+}
+
+// Download defers the virtual write until playback completes.
+type Download struct {
+	Finish func(context.Context) Result
 }
 
 // Success creates a successful command result.

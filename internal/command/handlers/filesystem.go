@@ -28,6 +28,7 @@ func RegisterFilesystem(r *registry.Registry, store filesystem.Store) error {
 		min, max                 int
 	}{
 		{"ls", "ls [path]", "List virtual files and folders", 0, 1},
+		{"download", "download <name>", "Simulate a download into /Downloads (Esc cancels)", 1, 1},
 		{"det", "det [path]", "Show folder size and file categories", 0, 1},
 		{"sot", "sot [path]", "Preview sorting and conflicts without moving files", 0, 1},
 		{"organize", "organize [--confirm|--cancel]", "Review, confirm or cancel the last sorting preview", 0, 1},
@@ -39,6 +40,9 @@ func RegisterFilesystem(r *registry.Registry, store filesystem.Store) error {
 		{"cat", "cat <file>", "Display virtual text content", 1, 1},
 	} {
 		def := command.Definition{Name: spec.name, Usage: spec.usage, Description: spec.description, Category: command.CategoryFilesystem, MinArgs: spec.min, MaxArgs: spec.max}
+		if spec.name == "download" {
+			def.Category = command.CategoryChallenge
+		}
 		if spec.name == "det" {
 			def.Aliases = []string{"details"}
 		}
@@ -80,6 +84,9 @@ func (s *session) execute(ctx context.Context, name, input string) (command.Resu
 	}
 	if name == "pwd" {
 		return command.Info(s.cwd), nil
+	}
+	if name == "download" {
+		return s.download(ctx, input)
 	}
 	if name == "organize" {
 		return s.organize(ctx, input)
