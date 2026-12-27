@@ -72,6 +72,8 @@ func TestFolderDetails(t *testing.T) {
 	result := run("det downloads")
 	require.Equal(t, "/Downloads", result.Message)
 	require.NotNil(t, result.Details)
+	require.Equal(t, "I can group these files into 5 categories.", result.Hint)
+	require.Empty(t, result.Lines)
 	require.Equal(t, 8, result.Details.Files)
 	require.Equal(t, 5, len(result.Details.Groups))
 	require.Equal(t, 3, result.Details.Groups[0].Count)

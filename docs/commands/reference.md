@@ -51,6 +51,8 @@ Use `det Downloads` or `details Downloads` to inspect a folder without changing 
 With no argument, `det` inspects the current folder. Bars and percentages show
 the share of immediate files by extension. Size is the sum of their stored bytes.
 Subfolders are counted separately and their contents are excluded.
+Moxy displays a suggestion beside the avatar until the next command.
+Only the folder report stays in history.
 
 Run `ls` for the current folder, `ls /` for the root or `ls /Downloads` for eight demo files.
 Names preserve spelling and match case-insensitively. Directories end in

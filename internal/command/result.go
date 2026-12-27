@@ -26,6 +26,7 @@ const (
 
 // Result represents the structured outcome of a command.
 type Result struct {
+	Hint    string // Live assistant guidance, excluded from command history.
 	Details *organization.Details
 	Code    ErrorCode
 	Status  ResultStatus

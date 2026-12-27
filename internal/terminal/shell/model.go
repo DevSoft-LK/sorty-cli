@@ -53,6 +53,7 @@ type Model struct {
 	lastStatus command.ResultStatus
 	reaction   string
 	greeting   bool
+	hint       string
 }
 
 func NewModel(d *dispatcher.Dispatcher) Model {
@@ -164,6 +165,7 @@ func (m Model) executeCommand() (tea.Model, tea.Cmd) {
 		return m, tea.Quit
 
 	case command.ActionClear:
+		m.hint = ""
 		m.setPrompt("")
 		m.output.Clear()
 
@@ -174,6 +176,7 @@ func (m Model) executeCommand() (tea.Model, tea.Cmd) {
 	}
 
 	m.setPrompt(result.Status)
+	m.hint = result.Hint
 	m.greeting = result.Action == command.ActionGreet
 	m.reaction = reactionFor(result)
 	commandLine := accentStyle.Render(prompt) + rawInput
@@ -299,12 +302,13 @@ func renderResult(result command.Result) string {
 	}
 
 	if d := result.Details; d != nil {
-		lines = append(lines, fmt.Sprintf("Files %d   Folders %d   Size %d B", d.Files, d.Folders, d.Bytes))
+		lines = append(lines, "", fmt.Sprintf("Files %d   Folders %d   Size %d B", d.Files, d.Folders, d.Bytes))
 		for _, group := range d.Groups {
 			fraction := float64(group.Count) / float64(d.Files)
 			filled := max(1, int(fraction*12+0.5))
-			bar := welcomeText(strings.Repeat("█", filled), "#53E4F2") + mutedStyle.Render(strings.Repeat("·", 12-filled))
-			lines = append(lines, fmt.Sprintf("%-10s %s %3d %5.1f%%", group.Name, bar, group.Count, 100*fraction))
+			body := string([]rune("▂▄▆▄▂▄▆▄▂▄▆")[:filled-1])
+			bar := welcomeText(body, "#53E4F2") + accentStyle.Render("◆") + mutedStyle.Render(strings.Repeat("·", 12-filled))
+			lines = append(lines, "", fmt.Sprintf("%-10s %s %3d %5.1f%%", group.Name, bar, group.Count, 100*fraction))
 		}
 	}
 	lines = append(lines, result.Lines...)

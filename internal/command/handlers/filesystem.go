@@ -95,7 +95,7 @@ func (s *session) execute(ctx context.Context, name, input string) (command.Resu
 		case d.Folders > 0:
 			hint = "Only folders here. Try det on a subfolder."
 		}
-		return command.Result{Status: command.StatusInfo, Message: dir, Details: d, Lines: []string{"Moxy AI  " + hint}}, nil
+		return command.Result{Status: command.StatusInfo, Message: dir, Details: d, Hint: hint}, nil
 	case "cd":
 		dir, err := s.store.DirectoryPath(ctx, full)
 		if err != nil {
