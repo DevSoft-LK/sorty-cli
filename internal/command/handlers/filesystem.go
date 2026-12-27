@@ -28,6 +28,7 @@ func RegisterFilesystem(r *registry.Registry, store filesystem.Store) error {
 	}{
 		{"ls", "ls [path]", "List virtual files and folders", 0, 1},
 		{"det", "det [path]", "Show folder size and file categories", 0, 1},
+		{"sot", "sot [path]", "Preview sorting and conflicts without moving files", 0, 1},
 		{"pwd", "pwd", "Show the current virtual folder", 0, 0},
 		{"cd", "cd <path>", "Change the current virtual folder", 1, 1},
 		{"mkdir", "mkdir <path>", "Create a virtual folder", 1, 1},
@@ -37,6 +38,10 @@ func RegisterFilesystem(r *registry.Registry, store filesystem.Store) error {
 		def := command.Definition{Name: spec.name, Usage: spec.usage, Description: spec.description, Category: command.CategoryFilesystem, MinArgs: spec.min, MaxArgs: spec.max}
 		if spec.name == "det" {
 			def.Aliases = []string{"details"}
+		}
+		if spec.name == "sot" {
+			def.Category = command.CategoryOrganization
+			def.Aliases = []string{"preview"}
 		}
 		if err := r.Register(def, s.handler(spec.name)); err != nil {
 			return err
@@ -76,7 +81,7 @@ func (s *session) execute(ctx context.Context, name, input string) (command.Resu
 		return command.Result{}, err
 	}
 	switch name {
-	case "det":
+	case "det", "sot":
 		dir, err := s.store.DirectoryPath(ctx, full)
 		if err != nil {
 			return command.Result{}, err
@@ -85,13 +90,20 @@ func (s *session) execute(ctx context.Context, name, input string) (command.Resu
 		if err != nil {
 			return command.Result{}, err
 		}
+		if name == "sot" {
+			plan, err := organization.Preview(ctx, s.store, dir, nodes)
+			if err != nil {
+				return command.Result{}, err
+			}
+			return previewResult(dir, plan), nil
+		}
 		d := organization.Inspect(nodes)
 		hint := "This folder is empty."
 		switch {
 		case len(d.Groups) > 1:
 			hint = fmt.Sprintf("I can group these files into %d categories.", len(d.Groups))
 		case len(d.Groups) == 1:
-			hint = "One category here. No sorting needed."
+			hint = "I can group these files into one folder."
 		case d.Folders > 0:
 			hint = "Only folders here. Try det on a subfolder."
 		}

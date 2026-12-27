@@ -93,14 +93,20 @@ Type `hi` or `Hi` for a greeting. Use `help hi` for command details.
 | Command | Proposed Usage | Description | Status |
 |---|---|---|---|
 | scan | scan | Scan current directory | Planned P1 |
-| preview | preview | Preview organization plan | Planned P0 |
+| sot (alias preview) | sot [path] | Preview category folders and filename conflicts | Prototype |
 | organize | organize | Confirm and execute organization | Planned P0 |
 | undo | undo | Undo latest eligible organization | Planned P0 |
 | activity | activity | Display operation history | Planned P1 |
 
 ### Organization Example
 
-Planned workflow:
+Use `sot Downloads` or `preview Downloads` to see proposed moves without
+changing the workspace. Omit the path to inspect the current folder.
+Only direct files are grouped. Existing folders keep their spelling.
+A file blocking a category folder or an occupied destination marks a conflict.
+The preview creates no folders and moves no files.
+
+Planned workflow once organize and undo are available:
 
 ```text
 Ask Moxy AI > cd downloads

@@ -57,6 +57,53 @@ func TestVirtualSession(t *testing.T) {
 	require.Contains(t, run("ls \"projects/My  Notes\"").Lines, "Draft.txt  (0 B)")
 }
 
+func TestSortingPreview(t *testing.T) {
+	ctx := context.Background()
+	db, err := sqlite.Open(ctx, filepath.Join(t.TempDir(), "preview.db"))
+	require.NoError(t, err)
+	defer db.Close()
+	w, err := sqlite.Initialize(ctx, db)
+	require.NoError(t, err)
+	r := registry.New()
+	require.NoError(t, handlers.RegisterFilesystem(r, w))
+	d := dispatcher.New(r)
+	run := func(input string) command.Result { return d.Execute(ctx, input) }
+	before := run("ls Downloads")
+	result := run("Sot downloads")
+	require.Equal(t, "Sorting preview  /Downloads", result.Message)
+	require.Equal(t, result, run("preview /Downloads"))
+	require.Contains(t, result.Lines, "Documents/  (new)")
+	require.Contains(t, result.Lines, "  Lecture Notes.pdf")
+	require.Contains(t, result.Lines, "Ready 8   Conflicts 0   No changes made.")
+	require.Equal(t, before, run("ls Downloads"))
+	require.Equal(t, "/", run("pwd").Message)
+	require.Contains(t, run("sot").Lines, "Nothing to sort.")
+	run(`mkdir "My Files"`)
+	run(`cd "My Files"`)
+	run("mkdir images")
+	run("touch images/CAT.png")
+	run("touch Cat.PNG")
+	run("touch dog.jpg")
+	run("touch Documents")
+	run("touch readme.txt")
+	before = run("ls")
+	nested := run("ls images")
+	result = run("sot")
+	require.Equal(t, result, run(`preview "/my files"`))
+	require.Contains(t, result.Lines, "images/  (existing)")
+	require.Contains(t, result.Lines, "  Cat.PNG  [conflict]")
+	require.Contains(t, result.Lines, "  dog.jpg")
+	require.Contains(t, result.Lines, "Documents/  (blocked by a file)")
+	require.Contains(t, result.Lines, "  readme.txt  [conflict]")
+	require.Contains(t, result.Lines, "Ready 2   Conflicts 2   No changes made.")
+	require.Contains(t, result.Hint, "conflicts")
+	require.Equal(t, before, run("ls"))
+	require.Equal(t, nested, run("ls images"))
+	for _, bad := range []string{"sot ../../", "preview missing", "sot dog.jpg", "sot a b"} {
+		require.Equal(t, command.StatusError, run(bad).Status, bad)
+	}
+}
+
 func TestFolderDetails(t *testing.T) {
 	ctx := context.Background()
 	db, err := sqlite.Open(ctx, filepath.Join(t.TempDir(), "details.db"))
