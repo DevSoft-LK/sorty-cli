@@ -9,6 +9,10 @@ import (
 func RegisterBuiltins(r *registry.Registry) error {
 	entries := []registry.Entry{
 		{
+			Definition: command.Definition{Name: "history", Aliases: []string{"hist"}, Usage: "history", Description: "List recent session commands (Up/Down to recall)", Category: command.CategoryUtility},
+			Handler:    History,
+		},
+		{
 			Definition: command.Definition{Name: "hi", Description: "Greet Moxy AI", Usage: "hi", Category: command.CategoryUtility, MaxArgs: 0},
 			Handler:    Hi,
 		},

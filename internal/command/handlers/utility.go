@@ -46,6 +46,14 @@ func Date(
 	), nil
 }
 
+// History requests the current shell's command list.
+func History(ctx context.Context, _ []string) (command.Result, error) {
+	if err := ctx.Err(); err != nil {
+		return command.Result{}, err
+	}
+	return command.Result{Status: command.StatusInfo, Action: command.ActionHistory}, nil
+}
+
 // Clear requests that the terminal display be cleared.
 func Clear(
 	ctx context.Context,

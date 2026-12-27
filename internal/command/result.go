@@ -21,10 +21,11 @@ const (
 type Action string
 
 const (
-	ActionNone  Action = ""
-	ActionClear Action = "clear"
-	ActionExit  Action = "exit"
-	ActionGreet Action = "greet"
+	ActionNone    Action = ""
+	ActionClear   Action = "clear"
+	ActionHistory Action = "history"
+	ActionExit    Action = "exit"
+	ActionGreet   Action = "greet"
 )
 
 // Result represents the structured outcome of a command.

@@ -40,6 +40,7 @@ var (
 const prompt = "Ask Moxy AI > "
 
 type Model struct {
+	history    commandHistory
 	banner     string
 	input      textinput.Model
 	viewport   viewport.Model
@@ -123,6 +124,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		switch msg.String() {
+		case "up", "down":
+			m.recall(msg.String() == "up")
+			return m, nil
 
 		case "ctrl+c":
 			m.quitting = true
@@ -173,6 +177,7 @@ func (m Model) executeCommand() (tea.Model, tea.Cmd) {
 	m.input.SetValue("")
 
 	if strings.TrimSpace(rawInput) == "" {
+		m.history.reset()
 		return m, nil
 	}
 
@@ -180,6 +185,10 @@ func (m Model) executeCommand() (tea.Model, tea.Cmd) {
 		context.Background(),
 		rawInput,
 	)
+	if result.Action == command.ActionHistory {
+		result.Lines = m.history.lines()
+	}
+	m.history.record(rawInput)
 
 	switch result.Action {
 

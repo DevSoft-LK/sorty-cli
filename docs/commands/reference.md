@@ -79,7 +79,7 @@ on Windows. No command reads a matching location on the host.
 | hi | hi | Greet Moxy AI and trigger a wave | Prototype |
 | help | help [command] | Display command help | Prototype |
 | clear | clear | Clear terminal output | Planned P0 |
-| history | history | Display command history | Planned P0 |
+| history | history | List previous commands in this session | Prototype |
 | echo | echo <text> | Display text | Planned P0 |
 | date | date | Display local date and time | Planned P0 |
 | exit | exit | Close Sorty CLI | Prototype |
@@ -87,6 +87,11 @@ on Windows. No command reads a matching location on the host.
 | about | about | Display application information and the virtual mode prototype notice | Prototype |
 
 Type `hi` or `Hi` for a greeting. Use `help hi` for command details.
+
+`history` (alias `hist`) lists up to 100 previous nonblank commands, including
+failed attempts. Up recalls older commands for editing. Down returns to newer
+ones and finally restores your draft and cursor. Only Enter submits a command.
+`clear` and `cls` preserve recall. Exiting Sorty discards the session history.
 
 ## Organization Commands
 
@@ -180,7 +185,8 @@ Planned aliases:
 | Left / Right | Move cursor |
 | Home / End | Move to input boundary |
 | Ctrl+C | Cancel input or operation; currently exits prototype |
-| Up / Down | Navigate command history; planned |
+| Up / Down | Recall older or newer commands |
+| Ctrl+Up / Ctrl+Down | Scroll output one line |
 | Tab | Autocomplete; planned |
 | Ctrl+L | Clear terminal; planned |
 
