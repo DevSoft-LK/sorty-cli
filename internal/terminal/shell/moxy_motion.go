@@ -14,7 +14,7 @@ const (
 	moxyWaveOut
 	moxyWaveIn
 	moxyBlink
-	moxyCurl
+	moxyThumb
 )
 
 type moxyFrame struct {
@@ -32,7 +32,7 @@ var moxyGreeting = [...]moxyFrame{
 
 var moxyIdle = [...]moxyFrame{
 	{moxyRest, 3200 * time.Millisecond}, {moxyBlink, 125 * time.Millisecond},
-	{moxyRest, 2200 * time.Millisecond}, {moxyCurl, 400 * time.Millisecond},
+	{moxyRest, 2200 * time.Millisecond}, {moxyThumb, 400 * time.Millisecond},
 	{moxyRest, 2800 * time.Millisecond}, {moxyBlink, 125 * time.Millisecond},
 }
 

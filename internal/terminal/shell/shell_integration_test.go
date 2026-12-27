@@ -19,7 +19,7 @@ func TestIntegrationStartup(t *testing.T) {
 
 	assert.Contains(t, content, config.AppName)
 	assert.Contains(t, content, config.AppTagline)
-	assert.Contains(t, content, "sorty / > ")
+	assert.Contains(t, content, "Ask Moxy AI > ")
 	assert.NotContains(t, content, "[virtual]")
 	assert.Contains(t, content, "Enter a command...")
 	assert.True(t, m.input.Focused())

@@ -19,8 +19,8 @@ The project intends to follow Semantic Versioning.
 - Bubbles v2 text input.
 - Styled ASCII startup banner.
 - MoxyAI greeting, idle animation and command reactions beside the live prompt.
-- Responsive MoxyAI pixel art with original Studio frames in large terminals.
-- Shorter `sorty / >` prompt. Virtual mode remains visible in `about`.
+- Compact MoxyAI headset with a waving hand, blink and thumbs-up.
+- Live `Ask Moxy AI >` prompt. Virtual mode remains visible in `about`.
 - DevSoft Purple terminal styling.
 - Interactive command prompt.
 - Inline terminal scrollback.

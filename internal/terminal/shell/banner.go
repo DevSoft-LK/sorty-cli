@@ -38,25 +38,28 @@ func renderFullBanner(width, height, frame int, pose moxyPose) string {
 		mutedStyle.Render("Type help for available commands."),
 	)
 	mark := renderWordmark(frame)
-	var banner string
-	switch {
-	case os.Getenv("NO_COLOR") != "":
-		banner = lipgloss.JoinVertical(lipgloss.Center, "", mark, "", metadata)
-	case width >= 118 && height >= 44:
-		banner = sideBySide(studioMoxy()[pose], mark, metadata)
-	case width >= 78 && height >= 22:
-		banner = sideBySide(detailedMoxy()[pose], mark, metadata)
-	default:
-		banner = lipgloss.JoinVertical(lipgloss.Center, strings.Join(welcomeWordmark(frame, pose), "\n"), metadata)
+	if os.Getenv("NO_COLOR") != "" {
+		banner := lipgloss.JoinVertical(lipgloss.Center, "", mark, "", metadata)
+		return lipgloss.PlaceHorizontal(width, lipgloss.Center, banner)
 	}
+
+	right := lipgloss.JoinVertical(lipgloss.Center, mark, "", "", metadata)
+	// Keep at least one column between Moxy and the text.
+
+	available := width - lipgloss.Width(right)
+	avatar := bannerMoxy(available-1, pose)
+	gap := min(3, available-lipgloss.Width(avatar[0]))
+	banner := lipgloss.JoinHorizontal(lipgloss.Center,
+		strings.Join(avatar, "\n"), strings.Repeat(" ", gap), right)
 	return lipgloss.PlaceHorizontal(width, lipgloss.Center, banner)
 }
 
-func sideBySide(avatar []string, mark, metadata string) string {
-	right := lipgloss.JoinVertical(lipgloss.Center, mark, "", "", metadata)
-	return lipgloss.JoinHorizontal(lipgloss.Center, strings.Join(avatar, "\n"), "   ", right)
+func bannerMoxy(width int, pose moxyPose) []string {
+	if width >= 32 {
+		return miniFrames()[1][pose]
+	}
+	return miniFrames()[0][pose]
 }
-
 func welcomeText(text, color string) string {
 	return lipgloss.NewStyle().Foreground(lipgloss.Color(color)).Render(text)
 }

@@ -22,10 +22,10 @@ func TestWelcomePromptAfterClear(t *testing.T) {
 		view := ansi.Strip(newWelcomeModel(m).View().Content)
 		require.Contains(t, view, "▄█▀▀▀█▄")
 		require.NotContains(t, view, "Virtual mode")
-		require.Equal(t, 1, strings.Count(view, "sorty / > "))
+		require.Equal(t, 1, strings.Count(view, "Ask Moxy AI > "))
 		require.NotContains(t, view, "[virtual]")
 		require.Equal(t, 1, strings.Count(view, config.AppTagline))
-		require.Less(t, strings.Index(view, config.AppTagline), strings.Index(view, "sorty / > "))
+		require.Less(t, strings.Index(view, config.AppTagline), strings.Index(view, "Ask Moxy AI > "))
 		require.NotContains(t, view, "remove-this")
 		require.True(t, m.input.Focused())
 	}

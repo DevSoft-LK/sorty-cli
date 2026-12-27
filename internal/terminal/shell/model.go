@@ -37,6 +37,7 @@ var (
 )
 
 const prompt = "sorty / > "
+const livePrompt = "Ask Moxy AI > "
 
 type Model struct {
 	banner     string
@@ -56,7 +57,7 @@ func NewModel(d *dispatcher.Dispatcher) Model {
 	input := textinput.New()
 
 	input.Placeholder = "Enter a command..."
-	input.Prompt = accentStyle.Render(prompt)
+	input.Prompt = accentStyle.Render(livePrompt)
 	input.CharLimit = 256
 	input.Focus()
 

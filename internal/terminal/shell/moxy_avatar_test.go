@@ -11,34 +11,28 @@ import (
 )
 
 func TestMoxyAvatarFitsWordmark(t *testing.T) {
-	for frame := 0; frame <= 5; frame++ {
-		mark := strings.Split(renderWordmark(frame), "\n")
-		for pose := moxyRest; pose <= moxyCurl; pose++ {
-			lines := welcomeWordmark(frame, pose)
-			require.Len(t, lines, 7)
-			for _, line := range lines {
-				require.Equal(t, 58, lipgloss.Width(line))
-			}
-			for i, letterRow := range mark {
-				require.True(t, strings.HasSuffix(lines[i+1], letterRow))
-			}
-		}
-	}
-}
-
-func TestMoxySpriteSheets(t *testing.T) {
-	for _, tc := range []struct {
-		sheet         string
-		width, height int
-	}{{detailSheet, 40, 34}, {studioSheet, 80, 68}} {
-		frames := strings.Split(strings.TrimSpace(strings.ReplaceAll(tc.sheet, "\r\n", "\n")), "\n\n")
-		require.Len(t, frames, int(moxyCurl)+1)
-		for _, frame := range frames {
-			rows := strings.Split(frame, "\n")
-			require.Len(t, rows, tc.height)
-			for _, row := range rows {
-				require.Len(t, row, tc.width)
-				require.Empty(t, strings.Trim(row, ".123456789ABCDEFgxW"))
+	t.Setenv("NO_COLOR", "")
+	for _, tc := range []struct{ width, height, avatarWidth, rows int }{
+		{60, 24, 24, 12}, {68, 22, 32, 12}, {116, 39, 32, 12},
+	} {
+		for frame := 0; frame <= 5; frame++ {
+			mark := strings.Split(renderWordmark(frame), "\n")
+			for pose := moxyRest; pose <= moxyThumb; pose++ {
+				banner := renderFullBanner(tc.width, tc.height, frame, pose)
+				lines := strings.Split(banner, "\n")
+				require.Len(t, lines, tc.rows)
+				for _, line := range lines {
+					require.Equal(t, tc.width, lipgloss.Width(line))
+				}
+				// All five letter rows must start in the same column for every pose.
+				avatar := bannerMoxy(tc.avatarWidth, pose)
+				require.Len(t, avatar, tc.rows)
+				for i, line := range lines {
+					require.True(t, strings.Contains(line, avatar[i]+" "))
+				}
+				for _, row := range mark {
+					require.Contains(t, banner, " "+row)
+				}
 			}
 		}
 	}
@@ -50,21 +44,21 @@ func TestMoxyResolutionAndMotion(t *testing.T) {
 	m := newTestModel(t)
 	m.input.SetValue("echo Hello")
 	for _, tc := range []struct{ width, height, rows int }{
-		{61, 24, 12}, {78, 35, 12}, {79, 21, 12}, {79, 22, 17}, {80, 24, 17},
-		{118, 44, 17}, {119, 43, 17}, {119, 44, 34}, {140, 50, 34}, {80, 24, 17},
+		{61, 24, 12}, {76, 35, 12}, {77, 21, 12}, {77, 22, 12}, {80, 24, 12},
+		{116, 44, 12}, {117, 38, 12}, {117, 39, 12}, {140, 50, 12}, {80, 24, 12},
 	} {
 		m = resizeTestModel(t, m, tc.width, tc.height)
 		require.Equal(t, tc.rows, lipgloss.Height(m.banner))
 		require.Equal(t, "echo Hello", m.input.Value())
 		w := newWelcomeModel(m)
 		original := w.View().Content
-		for pose := moxyLift; pose <= moxyCurl; pose++ {
+		for pose := moxyLift; pose <= moxyThumb; pose++ {
 			w.moxy.frames = []moxyFrame{{pose: pose}}
 			view := w.View().Content
 			require.Truef(t, view != original, "pose %d did not animate at %d x %d", pose, tc.width, tc.height)
 			require.Equal(t, lipgloss.Height(original), lipgloss.Height(view))
 			require.LessOrEqual(t, lipgloss.Width(view), tc.width-1)
-			require.Equal(t, 1, strings.Count(ansi.Strip(view), "sorty / > echo Hello"))
+			require.Equal(t, 1, strings.Count(ansi.Strip(view), "Ask Moxy AI > echo Hello"))
 		}
 	}
 }
@@ -75,15 +69,17 @@ func TestMoxyGreetingThenIdle(t *testing.T) {
 	first := motion.serial
 	for _, want := range []moxyPose{
 		moxyRest, moxyLift, moxyWaveOut, moxyWaveIn, moxyWaveOut, moxyWaveIn, moxyLift,
-		moxyRest, moxyBlink, moxyRest, moxyCurl, moxyRest, moxyBlink,
+		moxyRest, moxyBlink, moxyRest, moxyThumb, moxyRest, moxyBlink,
 	} {
 		require.Equal(t, want, motion.pose())
 		require.NotNil(t, motion.advance(motion.serial))
 	}
 	require.Equal(t, moxyRest, motion.pose())
 	require.Nil(t, motion.advance(first))
-	for pose := moxyLift; pose <= moxyCurl; pose++ {
-		require.NotEqual(t, moxyArt[moxyRest], moxyArt[pose])
+	for _, art := range miniFrames() {
+		for pose := moxyLift; pose <= moxyThumb; pose++ {
+			require.NotEqual(t, art[moxyRest], art[pose])
+		}
 	}
 }
 
@@ -129,7 +125,7 @@ func TestMoxyClearRestartsOneGreeting(t *testing.T) {
 		w = next.(welcomeModel)
 		require.Equal(t, moxyGreeting[:], w.moxy.frames)
 		plain := ansi.Strip(w.View().Content)
-		require.Equal(t, 1, strings.Count(plain, "▟•‿•▙ sorty / > "))
+		require.Equal(t, 1, strings.Count(plain, "Ask Moxy AI > "))
 		require.Equal(t, 1, strings.Count(plain, "▄█▀▀▀█▄"))
 		require.NotContains(t, plain, "orgnize")
 		require.True(t, w.Model.(Model).input.Focused())
@@ -139,20 +135,20 @@ func TestMoxyClearRestartsOneGreeting(t *testing.T) {
 func TestLiveMoxyPrompt(t *testing.T) {
 	t.Setenv("NO_COLOR", "")
 	m := newReadyTestModel(t)
-	require.Equal(t, "▟•‿•▙ sorty / > ", ansi.Strip(m.input.Prompt))
+	require.Equal(t, "Ask Moxy AI > ", ansi.Strip(m.input.Prompt))
 	width := lipgloss.Width(m.input.Prompt)
-	for _, tc := range []struct{ cmd, face string }{{"about", "▟^‿^▙"}, {"orgnize", "▟o.o▙"}} {
-		m, _ = executeTestCommand(t, m, tc.cmd)
-		require.Equal(t, tc.face+" sorty / > ", ansi.Strip(m.input.Prompt))
+	for _, cmd := range []string{"about", "orgnize"} {
+		m, _ = executeTestCommand(t, m, cmd)
+		require.Equal(t, "Ask Moxy AI > ", ansi.Strip(m.input.Prompt))
 		require.Equal(t, width, lipgloss.Width(m.input.Prompt))
 		history := ansi.Strip(m.output.Content())
-		require.Contains(t, history, "sorty / > "+tc.cmd)
-		require.NotContains(t, history, "▟")
+		require.Contains(t, history, "sorty / > "+cmd)
+		require.NotContains(t, history, "Ask Moxy AI > ")
 		require.NotContains(t, history, "[virtual]")
 	}
 	next, _ := m.Update(tea.KeyPressMsg{Code: 'a', Text: "a"})
 	m = next.(Model)
-	require.Contains(t, ansi.Strip(m.input.Prompt), "▟•‿•▙")
+	require.Contains(t, ansi.Strip(m.input.Prompt), "Ask Moxy AI > ")
 	for _, size := range []int{24, 12, 3, 100} {
 		m = resizeTestModel(t, m, size, 30)
 		require.Equal(t, "a", m.input.Value())
@@ -170,9 +166,9 @@ func TestMoxyMotionSettings(t *testing.T) {
 			require.Empty(t, w.moxy.frames)
 			require.Zero(t, w.logo.frame)
 			if env == "NO_COLOR" {
-				require.Contains(t, ansi.Strip(w.View().Content), "=^.^= sorty / > ")
+				require.Contains(t, ansi.Strip(w.View().Content), "Ask Moxy AI > ")
 			} else {
-				require.Contains(t, w.View().Content, detailedMoxy()[moxyRest][6])
+				require.Contains(t, w.View().Content, miniFrames()[1][moxyRest][6])
 			}
 		})
 	}
