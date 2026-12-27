@@ -40,12 +40,14 @@ var (
 const prompt = "Ask Moxy AI > "
 
 type Model struct {
-	history    commandHistory
-	banner     string
-	input      textinput.Model
-	viewport   viewport.Model
-	output     *output.Buffer
-	dispatcher *dispatcher.Dispatcher
+	completions []dispatcher.Completion
+	matchIndex  int
+	history     commandHistory
+	banner      string
+	input       textinput.Model
+	viewport    viewport.Model
+	output      *output.Buffer
+	dispatcher  *dispatcher.Dispatcher
 
 	width      int
 	height     int
@@ -100,6 +102,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		return m, m.nextDownloadTick()
 	case tea.PasteMsg:
+		m.completions = nil
 		if m.download != nil {
 			return m, nil
 		}
@@ -123,6 +126,11 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 			return m, nil
 		}
+		if msg.Code == tea.KeyTab && msg.Mod == 0 {
+			m.complete()
+			return m, nil
+		}
+		m.completions = nil
 		switch msg.String() {
 		case "up", "down":
 			m.recall(msg.String() == "up")
@@ -169,6 +177,30 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	}
 
 	return m, cmd
+}
+
+func (m *Model) complete() {
+	if len(m.completions) == 0 {
+		matches := m.dispatcher.Complete(context.Background(), m.input.Value(), m.input.Position())
+		for _, match := range matches {
+			if len([]rune(match.Text)) <= m.input.CharLimit {
+				m.completions = append(m.completions, match)
+			}
+		}
+		m.matchIndex = 0
+	}
+	if len(m.completions) == 0 {
+		return
+	}
+	match := m.completions[m.matchIndex]
+	m.input.SetValue(match.Text)
+	m.input.SetCursor(match.Cursor)
+	m.setPrompt("")
+	if len(m.completions) == 1 {
+		m.completions = nil
+	} else {
+		m.matchIndex = (m.matchIndex + 1) % len(m.completions)
+	}
 }
 
 func (m Model) executeCommand() (tea.Model, tea.Cmd) {

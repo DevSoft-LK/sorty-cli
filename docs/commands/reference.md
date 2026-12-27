@@ -187,8 +187,14 @@ Planned aliases:
 | Ctrl+C | Cancel input or operation; currently exits prototype |
 | Up / Down | Recall older or newer commands |
 | Ctrl+Up / Ctrl+Down | Scroll output one line |
-| Tab | Autocomplete; planned |
+| Tab | Complete a command, alias, help topic or virtual path |
 | Ctrl+L | Clear terminal; planned |
+
+Press Tab repeatedly to cycle through matches. For example, type `ca` and
+press Tab, then type `/Dow` and press Tab, then `Lec` and Tab. The result
+is `cat "/Downloads/Lecture Notes.pdf"` in a fresh workspace. Press Enter
+to run it. Folder suggestions end in `/`. Paths are relative to the current
+virtual folder unless they start with `/`. No match leaves the input unchanged.
 
 ## Virtual Path Rules
 

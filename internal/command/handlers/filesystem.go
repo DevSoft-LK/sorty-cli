@@ -52,11 +52,51 @@ func RegisterFilesystem(r *registry.Registry, store filesystem.Store) error {
 		if spec.name == "sot" {
 			def.Aliases = []string{"preview"}
 		}
-		if err := r.Register(def, s.handler(spec.name)); err != nil {
+		var complete registry.Completer
+		switch spec.name {
+		case "cd", "ls", "det", "sot", "mkdir", "touch", "cat":
+			complete = s.pathMatches(spec.name == "cat")
+		}
+		if err := r.RegisterWithCompletion(def, s.handler(spec.name), complete); err != nil {
 			return err
 		}
 	}
 	return nil
+}
+
+func (s *session) pathMatches(includeFiles bool) registry.Completer {
+	return func(ctx context.Context, prefix string) []string {
+		base, leaf := path.Split(prefix)
+		parent := base
+		if parent == "" {
+			parent = "."
+		}
+		dir, err := filesystem.ResolvePath(s.cwd, parent)
+		if err != nil {
+			return nil
+		}
+		nodes, err := s.store.List(ctx, dir)
+		if err != nil {
+			return nil
+		}
+		var matches []string
+		length := len([]rune(leaf))
+		for _, node := range nodes {
+			if !includeFiles && !node.IsDirectory() {
+				continue
+			}
+			name := []rune(node.Name)
+			if len(name) < length || !strings.EqualFold(string(name[:length]), leaf) {
+				continue
+			}
+			match := base + node.Name
+			if node.IsDirectory() {
+				match += "/"
+			}
+			matches = append(matches, match)
+		}
+		return matches
+	}
 }
 
 func (s *session) handler(name string) command.Handler {

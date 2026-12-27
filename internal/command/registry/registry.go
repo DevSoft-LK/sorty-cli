@@ -1,6 +1,7 @@
 package registry
 
 import (
+	"context"
 	"sort"
 	"strings"
 
@@ -11,7 +12,10 @@ import (
 type Entry struct {
 	Definition command.Definition
 	Handler    command.Handler
+	Complete   Completer
 }
+
+type Completer func(context.Context, string) []string
 
 // Registry stores registered commands and their aliases.
 type Registry struct {
@@ -32,6 +36,11 @@ func (r *Registry) Register(
 	definition command.Definition,
 	handler command.Handler,
 ) error {
+	return r.RegisterWithCompletion(definition, handler, nil)
+}
+
+// RegisterWithCompletion binds argument suggestions to the same session as the handler.
+func (r *Registry) RegisterWithCompletion(definition command.Definition, handler command.Handler, complete Completer) error {
 	name := normalize(definition.Name)
 
 	if !validName(name) {
@@ -135,6 +144,7 @@ func (r *Registry) Register(
 	r.commands[name] = Entry{
 		Definition: definition,
 		Handler:    handler,
+		Complete:   complete,
 	}
 
 	for _, alias := range aliases {
