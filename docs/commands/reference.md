@@ -47,6 +47,11 @@ ls
 cat "/Downloads/Lecture Notes.pdf"
 ```
 
+Use `det Downloads` or `details Downloads` to inspect a folder without changing it.
+With no argument, `det` inspects the current folder. Bars and percentages show
+the share of immediate files by extension. Size is the sum of their stored bytes.
+Subfolders are counted separately and their contents are excluded.
+
 Run `ls` for the current folder, `ls /` for the root or `ls /Downloads` for eight demo files.
 Names preserve spelling and match case-insensitively. Directories end in
 a slash. File sizes reflect the stored placeholder content in bytes.
@@ -56,6 +61,7 @@ on Windows. No command reads a matching location on the host.
 
 | Command | Usage | Description | Status |
 |---|---|---|---|
+| det | det [path] | Show file counts, byte size and category bars | Prototype |
 | ls | ls [path] | List virtual directory entries | Prototype |
 | cd | cd <path> | Change working directory | Prototype |
 | pwd | pwd | Display working directory | Prototype |

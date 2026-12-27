@@ -2,6 +2,7 @@ package shell
 
 import (
 	"context"
+	"fmt"
 	"strings"
 
 	"charm.land/bubbles/v2/textinput"
@@ -297,6 +298,15 @@ func renderResult(result command.Result) string {
 		}
 	}
 
+	if d := result.Details; d != nil {
+		lines = append(lines, fmt.Sprintf("Files %d   Folders %d   Size %d B", d.Files, d.Folders, d.Bytes))
+		for _, group := range d.Groups {
+			fraction := float64(group.Count) / float64(d.Files)
+			filled := max(1, int(fraction*12+0.5))
+			bar := welcomeText(strings.Repeat("█", filled), "#53E4F2") + mutedStyle.Render(strings.Repeat("·", 12-filled))
+			lines = append(lines, fmt.Sprintf("%-10s %s %3d %5.1f%%", group.Name, bar, group.Count, 100*fraction))
+		}
+	}
 	lines = append(lines, result.Lines...)
 
 	return strings.Join(lines, "\n")

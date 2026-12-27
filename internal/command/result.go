@@ -1,5 +1,7 @@
 package command
 
+import "github.com/DevSoft-LK/sorty-cli/internal/organization"
+
 // ResultStatus represents the outcome of a command.
 type ResultStatus string
 
@@ -24,6 +26,7 @@ const (
 
 // Result represents the structured outcome of a command.
 type Result struct {
+	Details *organization.Details
 	Code    ErrorCode
 	Status  ResultStatus
 	Message string

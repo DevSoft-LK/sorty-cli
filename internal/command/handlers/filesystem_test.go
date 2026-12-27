@@ -56,3 +56,37 @@ func TestVirtualSession(t *testing.T) {
 	run = shell(reopened)
 	require.Contains(t, run("ls \"projects/My  Notes\"").Lines, "Draft.txt  (0 B)")
 }
+
+func TestFolderDetails(t *testing.T) {
+	ctx := context.Background()
+	db, err := sqlite.Open(ctx, filepath.Join(t.TempDir(), "details.db"))
+	require.NoError(t, err)
+	defer db.Close()
+	w, err := sqlite.Initialize(ctx, db)
+	require.NoError(t, err)
+	r := registry.New()
+	require.NoError(t, handlers.RegisterFilesystem(r, w))
+	d := dispatcher.New(r)
+	run := func(input string) command.Result { return d.Execute(ctx, input) }
+	before := run("ls Downloads")
+	result := run("det downloads")
+	require.Equal(t, "/Downloads", result.Message)
+	require.NotNil(t, result.Details)
+	require.Equal(t, 8, result.Details.Files)
+	require.Equal(t, 5, len(result.Details.Groups))
+	require.Equal(t, 3, result.Details.Groups[0].Count)
+	require.Equal(t, "Documents", result.Details.Groups[0].Name)
+	require.Equal(t, result, run("details /Downloads"))
+	require.Equal(t, before, run("ls Downloads"))
+	require.Equal(t, "/", run("pwd").Message)
+	require.Equal(t, 4, run("det").Details.Folders)
+	require.Equal(t, 0, run("det Projects").Details.Files)
+	run("cd Projects")
+	run("mkdir \"New Folder\"")
+	run("touch \"New Folder/Photo.PNG\"")
+	require.Equal(t, 0, run("det").Details.Files)
+	require.Equal(t, "Images", run("det \"New Folder\"").Details.Groups[0].Name)
+	for _, bad := range []string{"det /Downloads/Ideas.txt", "det /missing", "det ../../", "det a b"} {
+		require.Equal(t, command.StatusError, run(bad).Status, bad)
+	}
+}

@@ -11,6 +11,7 @@ import (
 	"github.com/DevSoft-LK/sorty-cli/internal/command"
 	"github.com/DevSoft-LK/sorty-cli/internal/command/registry"
 	"github.com/DevSoft-LK/sorty-cli/internal/filesystem"
+	"github.com/DevSoft-LK/sorty-cli/internal/organization"
 )
 
 // Each shell owns a working directory, even when shells share a store.
@@ -26,6 +27,7 @@ func RegisterFilesystem(r *registry.Registry, store filesystem.Store) error {
 		min, max                 int
 	}{
 		{"ls", "ls [path]", "List virtual files and folders", 0, 1},
+		{"det", "det [path]", "Show folder size and file categories", 0, 1},
 		{"pwd", "pwd", "Show the current virtual folder", 0, 0},
 		{"cd", "cd <path>", "Change the current virtual folder", 1, 1},
 		{"mkdir", "mkdir <path>", "Create a virtual folder", 1, 1},
@@ -33,6 +35,9 @@ func RegisterFilesystem(r *registry.Registry, store filesystem.Store) error {
 		{"cat", "cat <file>", "Display virtual text content", 1, 1},
 	} {
 		def := command.Definition{Name: spec.name, Usage: spec.usage, Description: spec.description, Category: command.CategoryFilesystem, MinArgs: spec.min, MaxArgs: spec.max}
+		if spec.name == "det" {
+			def.Aliases = []string{"details"}
+		}
 		if err := r.Register(def, s.handler(spec.name)); err != nil {
 			return err
 		}
@@ -71,6 +76,26 @@ func (s *session) execute(ctx context.Context, name, input string) (command.Resu
 		return command.Result{}, err
 	}
 	switch name {
+	case "det":
+		dir, err := s.store.DirectoryPath(ctx, full)
+		if err != nil {
+			return command.Result{}, err
+		}
+		nodes, err := s.store.List(ctx, dir)
+		if err != nil {
+			return command.Result{}, err
+		}
+		d := organization.Inspect(nodes)
+		hint := "This folder is empty."
+		switch {
+		case len(d.Groups) > 1:
+			hint = fmt.Sprintf("I can group these files into %d categories.", len(d.Groups))
+		case len(d.Groups) == 1:
+			hint = "One category here. No sorting needed."
+		case d.Folders > 0:
+			hint = "Only folders here. Try det on a subfolder."
+		}
+		return command.Result{Status: command.StatusInfo, Message: dir, Details: d, Lines: []string{"Moxy AI  " + hint}}, nil
 	case "cd":
 		dir, err := s.store.DirectoryPath(ctx, full)
 		if err != nil {
