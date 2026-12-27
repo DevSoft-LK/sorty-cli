@@ -13,7 +13,7 @@ The initial release does not execute operating system shell commands.
 command [arguments]
 ```
 
-Planned parser capabilities:
+Parser capabilities:
 
 - Whitespace separation.
 - Quoted arguments.
@@ -78,10 +78,10 @@ on Windows. No command reads a matching location on the host.
 |---|---|---|---|
 | hi | hi | Greet Moxy AI and trigger a wave | Prototype |
 | help | help [command] | Display command help | Prototype |
-| clear | clear | Clear terminal output | Planned P0 |
+| clear | clear | Clear terminal output | Prototype |
 | history | history | List previous commands in this session | Prototype |
-| echo | echo <text> | Display text | Planned P0 |
-| date | date | Display local date and time | Planned P0 |
+| echo | echo [text...] | Display text | Prototype |
+| date | date | Display local date and time | Prototype |
 | exit | exit | Close Sorty CLI | Prototype |
 | version | version | Display application version | Prototype |
 | about | about | Display application information and the virtual mode prototype notice | Prototype |
@@ -180,17 +180,14 @@ Use a single filename. URLs and paths are rejected. No network requests are made
 
 ## Built-In Aliases
 
-Planned aliases:
-
 | Alias | Command |
 |---|---|
-| org | organize |
-| pv | preview |
+| details | det |
+| preview | sot |
 | hist | history |
 | cls | clear |
 | quit | exit |
 | ? | help |
-| dir | ls |
 
 ## Keyboard Shortcuts
 
@@ -234,16 +231,4 @@ Commands should provide clear errors for:
 - Safety violations.
 - Failed database operations.
 
-## Current Prototype
-
-Currently available:
-
-```text
-help
-version
-about
-exit
-```
-
-All other command syntax is provisional until its implementation
-and tests are completed.
+Run `help` for the installed command list or `help <command>` for usage.

@@ -10,6 +10,10 @@ The project intends to follow Semantic Versioning.
 
 ### Added
 
+- Multi-size Sorty CLI icon embedded in the packaged Windows executable.
+- Virtual workspace, category reports, sort preview, transactional moves and persistent single-level undo.
+- Offline Moxy AI guidance, editable typo suggestions, command recall and Tab completion.
+- Cancellable simulated downloads with a moving sine wave and virtual placeholders.
 - Read-only `mozkit` action overview for pending virtual sorts, inspired by MozKit.
 - Initial Go application structure.
 - Application entry point.
@@ -55,7 +59,7 @@ The project intends to follow Semantic Versioning.
 
 Not yet released.
 
-Planned capabilities:
+Release candidate capabilities:
 
 - Persistent virtual filesystem.
 - Core terminal commands.

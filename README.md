@@ -38,8 +38,44 @@ Sorty CLI is designed to be:
 
 ## Mozilla Challenge Edition
 
-Sorty CLI v0.1.0 is being developed for the SLIIT Mozilla Campus Club
-Custom Terminal Monthly Themed Challenge — December 2026.
+Sorty CLI v0.1.0 is a candidate for the SLIIT Mozilla Campus Club
+[Custom Terminal Challenge](https://itch.io/jam/custom-terminal-monthly-themed-challenge-sliitmozilla) in December 2026.
+
+### Run the Windows build
+
+Extract the entire Windows x64 ZIP. Open PowerShell in that folder and run
+`./sorty.exe`. The packaged executable works offline without Go. Use a
+Unicode terminal. Set `$env:SORTY_REDUCE_MOTION="1"` before launch for less motion.
+
+### Two-minute demo
+
+Enter one command at a time. Wait for the simulated download to finish.
+
+```text
+help
+ls /
+mkdir Demo
+touch Demo/notes.txt
+cat Demo/notes.txt
+echo Hello Mozilla
+date
+download "Field Notes.pdf"
+cat "/Downloads/Field Notes.pdf"
+moxyai how do I sort files?
+det /Downloads
+sot /Downloads
+mozkit
+organize --confirm
+ls /Downloads
+undo
+clear
+history
+exit
+```
+
+New files from `touch` are empty. The downloaded placeholder contains text.
+This demo assumes a fresh virtual workspace. Undo reverses only the last
+sort. The Demo folder and download remain. For a repeat run, choose fresh names.
 
 ## Development Status
 
@@ -57,8 +93,6 @@ The project is currently under active development.
 - Application metadata
 - SQLite connection foundation
 - SQLite compatibility tests
-
-### Planned for v0.1.0
 
 - Persistent virtual filesystem
 - File and directory commands
@@ -123,9 +157,15 @@ go run ./cmd/sorty
 
 ### Build
 
-```bash
-go build -o bin/sorty.exe ./cmd/sorty
+```powershell
+$env:CGO_ENABLED = "0"
+go build -trimpath -buildvcs=false -o bin/sorty.exe ./cmd/sorty
 ```
+
+On Windows, run `./scripts/package-windows.ps1` from the repository root
+after testing. It embeds all sizes from `assets/Sorty-CLI.ico` into the
+executable using Windows resource APIs, then creates the x64 ZIP and
+checksum in the ignored `dist` directory. A plain Go build skips this step.
 
 ### Test
 
@@ -139,16 +179,20 @@ go test ./... -v
 go vet ./...
 ```
 
-## Available Prototype Commands
+## Command guide
 
 | Command | Description |
 |---|---|
-| help | Display available commands |
-| version | Display application version |
-| about | Display application information |
-| exit | Close Sorty CLI |
+| help, about, version, exit | Explore Sorty or leave the session |
+| ls, cd, pwd, mkdir, touch, cat | Navigate and manage virtual entries |
+| det, sot, organize, undo | Inspect, preview, confirm and reverse sorting |
+| download | Simulate a download into /Downloads. Esc cancels |
+| hi, moxyai, mozkit | Greet Moxy, ask for offline advice and inspect a pending plan |
+| history, clear, echo, date | Recall commands, clear the display, print text and show local time |
 
-Additional commands will become available during development.
+Use Up and Down for recall and Tab for completion. Try `orgnize` and press
+Tab to edit Moxy's suggestion. Only Enter runs the command. See the
+[command reference](docs/commands/reference.md) for examples and aliases.
 
 ## Privacy
 
@@ -164,6 +208,8 @@ Sorty CLI does not require:
 ## Safety
 
 The Mozilla Challenge Edition is designed around a virtual filesystem.
+Virtual entries and the latest sort journal persist in
+`%LOCALAPPDATA%\DevSoft\SortyCLI\sorty.db`. Command history is session-only.
 
 Real filesystem organization is outside the scope of v0.1.0.
 

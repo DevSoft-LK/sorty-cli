@@ -1,0 +1,39 @@
+SORTY CLI   /   Mozilla Challenge Edition   /   DevSoft
+Everything in its place.
+
+Extract the ZIP. In Windows Terminal, open PowerShell in the extracted
+folder and run .\sorty.exe. No Go installation or internet is needed.
+Type exit to quit. Use Ctrl+Up and Ctrl+Down to scroll.
+
+Try these one at a time on a fresh workspace. Wait for the download to
+finish. Esc cancels a download. The file contains sample text.
+
+    help
+    mkdir Demo
+    touch Demo/notes.txt
+    ls Demo
+    echo Hello Mozilla
+    date
+    download "Field Notes.pdf"
+    cat "/Downloads/Field Notes.pdf"
+    moxyai how do I sort files?
+    det /Downloads
+    sot /Downloads
+    mozkit
+    organize --confirm
+    ls /Downloads
+    undo
+    clear
+    history
+
+Try orgnize and press Tab to edit the correction. Press Enter to run it.
+Up and Down recall commands. Tab completes commands and virtual paths.
+For less motion set $env:SORTY_REDUCE_MOTION="1" before starting Sorty.
+
+Everything you organize is virtual. Your workspace persists locally in
+%LOCALAPPDATA%\DevSoft\SortyCLI\sorty.db. History ends with the session.
+Undo reverses only the last successful sort. Use fresh names on repeat runs.
+
+Moxy AI is a simulated offline assistant. The mozkit action overview is
+inspired by MozKit from the Mozilla Campus Club of SLIIT.
+https://github.com/Mozilla-Campus-Club-of-SLIIT/mozkit
