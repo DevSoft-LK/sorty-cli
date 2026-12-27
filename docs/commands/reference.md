@@ -95,7 +95,7 @@ Type `hi` or `Hi` for a greeting. Use `help hi` for command details.
 | scan | scan | Scan current directory | Planned P1 |
 | sot (alias preview) | sot [path] | Preview category folders and filename conflicts | Prototype |
 | organize | organize [--confirm\|--cancel] | Review, apply or discard the pending preview | Prototype |
-| undo | undo | Undo latest eligible organization | Planned P0 |
+| undo | undo | Restore the last successful sort once | Prototype |
 | activity | activity | Display operation history | Planned P1 |
 
 ### Organization Example
@@ -111,7 +111,15 @@ Use `organize` to check the pending folder or `organize --cancel` to discard it.
 Changing directory or starting another preview clears the previous plan.
 Confirmation is single-use. A changed source listing or a new destination
 collision cancels the entire transaction. Preview again before retrying.
-Confirmed moves persist in the virtual workspace. Undo is still planned.
+Confirmed moves persist in the virtual workspace.
+
+Run `undo` from any folder to reverse the workspace's last successful sort,
+even after restarting Sorty. Only one sort is remembered. Failed or cancelled
+sorts leave it available. Sorts made before the undo update have no record.
+If a sorted file changed or an original name is occupied, nothing moves.
+Undo removes only empty folders created by that sort. If it removes your
+current folder, you return to the original folder. A successful undo clears
+any pending preview.
 
 ```text
 Ask Moxy AI > cd downloads
@@ -119,6 +127,7 @@ Ask Moxy AI > ls
 Ask Moxy AI > preview
 Ask Moxy AI > organize --confirm
 Ask Moxy AI > ls
+Ask Moxy AI > undo
 ```
 
 Organization requires a valid preview and explicit confirmation.

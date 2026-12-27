@@ -8,7 +8,14 @@ const (
 	ErrNotDirectory  ErrorCode = "not_directory"
 	ErrNotFile       ErrorCode = "not_file"
 	ErrStalePreview  ErrorCode = "stale_preview"
+	ErrUndoConflict  ErrorCode = "undo_conflict"
 )
+
+type UndoResult struct {
+	Dir            string
+	Restored       int64
+	RemovedFolders []string
+}
 
 // MoveBatch describes a reviewed set of moves within one virtual directory.
 type MoveBatch struct {
@@ -32,4 +39,5 @@ type Store interface {
 	CreateFile(context.Context, string, []byte) (Node, error)
 	ReadFile(context.Context, string) ([]byte, error)
 	MoveFiles(context.Context, MoveBatch) error
+	UndoSort(context.Context) (UndoResult, error)
 }

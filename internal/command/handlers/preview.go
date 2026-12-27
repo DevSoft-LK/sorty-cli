@@ -79,7 +79,7 @@ func (s *session) organize(ctx context.Context, option string) (command.Result, 
 			moved += len(group.Files)
 		}
 		r := command.Success(fmt.Sprintf("Sorted %s   Files moved %d   Folders %d", batch.Dir, moved, len(batch.Groups)))
-		r.Hint = fmt.Sprintf("All sorted! Try ls %q to see the folders.", batch.Dir)
+		r.Hint = fmt.Sprintf("All sorted! Try ls %q to see the folders or undo to restore them.", batch.Dir)
 		return r, nil
 	default:
 		return command.Warning(confirmation), nil

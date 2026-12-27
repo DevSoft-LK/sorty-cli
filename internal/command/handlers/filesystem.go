@@ -31,6 +31,7 @@ func RegisterFilesystem(r *registry.Registry, store filesystem.Store) error {
 		{"det", "det [path]", "Show folder size and file categories", 0, 1},
 		{"sot", "sot [path]", "Preview sorting and conflicts without moving files", 0, 1},
 		{"organize", "organize [--confirm|--cancel]", "Review, confirm or cancel the last sorting preview", 0, 1},
+		{"undo", "undo", "Restore files from the last successful sort", 0, 0},
 		{"pwd", "pwd", "Show the current virtual folder", 0, 0},
 		{"cd", "cd <path>", "Change the current virtual folder", 1, 1},
 		{"mkdir", "mkdir <path>", "Create a virtual folder", 1, 1},
@@ -41,7 +42,7 @@ func RegisterFilesystem(r *registry.Registry, store filesystem.Store) error {
 		if spec.name == "det" {
 			def.Aliases = []string{"details"}
 		}
-		if spec.name == "sot" || spec.name == "organize" {
+		if spec.name == "sot" || spec.name == "organize" || spec.name == "undo" {
 			def.Category = command.CategoryOrganization
 		}
 		if spec.name == "sot" {
@@ -82,6 +83,25 @@ func (s *session) execute(ctx context.Context, name, input string) (command.Resu
 	}
 	if name == "organize" {
 		return s.organize(ctx, input)
+	}
+	if name == "undo" {
+		restored, err := s.store.UndoSort(ctx)
+		if err != nil {
+			return command.Result{}, err
+		}
+		if restored.Restored == 0 {
+			return command.Info("No sort to undo."), nil
+		}
+		s.pending = nil
+		r := command.Success(fmt.Sprintf("Restored %s   Files %d   Empty folders removed %d", restored.Dir, restored.Restored, len(restored.RemovedFolders)))
+		for _, folder := range restored.RemovedFolders {
+			if s.cwd == folder {
+				s.cwd = restored.Dir
+				r.Lines = append(r.Lines, "Current folder  "+s.cwd)
+			}
+		}
+		r.Hint = "I returned the sorted files to their original folder."
+		return r, nil
 	}
 	if name == "sot" {
 		s.pending = nil

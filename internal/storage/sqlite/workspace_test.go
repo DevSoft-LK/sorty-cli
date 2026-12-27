@@ -13,6 +13,33 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+func TestUpgradeWorkspaceForUndo(t *testing.T) {
+	ctx := context.Background()
+	db, err := Open(ctx, filepath.Join(t.TempDir(), "legacy.db"))
+	require.NoError(t, err)
+	defer db.Close()
+	_, err = db.Exec(initialSchema)
+	require.NoError(t, err)
+	tx, err := db.BeginTx(ctx, nil)
+	require.NoError(t, err)
+	defer tx.Rollback()
+	require.NoError(t, seed(ctx, tx))
+	_, err = tx.Exec("PRAGMA user_version=1")
+	require.NoError(t, err)
+	require.NoError(t, tx.Commit())
+	legacy := &Workspace{db: db}
+	n, err := legacy.CreateFile(ctx, "/Projects/keep.txt", []byte("keep"))
+	require.NoError(t, err)
+	w, err := Initialize(ctx, db)
+	require.NoError(t, err)
+	got, err := w.Stat(ctx, "/Projects/keep.txt")
+	require.NoError(t, err)
+	require.Equal(t, n, got)
+	result, err := w.UndoSort(ctx)
+	require.NoError(t, err)
+	require.Zero(t, result.Restored)
+}
+
 func TestWorkspace(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()

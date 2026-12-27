@@ -13,6 +13,9 @@ import (
 //go:embed migrations/001_workspace.sql
 var initialSchema string
 
+//go:embed migrations/002_undo.sql
+var undoSchema string
+
 type Workspace struct{ db *sql.DB }
 
 var _ fs.Store = (*Workspace)(nil)
@@ -36,10 +39,15 @@ func Initialize(ctx context.Context, db *sql.DB) (*Workspace, error) {
 		if err = seed(ctx, tx); err != nil {
 			return nil, fmt.Errorf("initialize demo: %w", err)
 		}
-		if _, err = tx.ExecContext(ctx, "PRAGMA user_version=1"); err != nil {
+		fallthrough
+	case 1:
+		if _, err = tx.ExecContext(ctx, undoSchema); err != nil {
+			return nil, fmt.Errorf("create sort journal: %w", err)
+		}
+		if _, err = tx.ExecContext(ctx, "PRAGMA user_version=2"); err != nil {
 			return nil, err
 		}
-	case 1:
+	case 2:
 	default:
 		return nil, fmt.Errorf("unsupported workspace version %d", version)
 	}

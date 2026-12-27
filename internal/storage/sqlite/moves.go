@@ -16,7 +16,7 @@ func (w *Workspace) MoveFiles(ctx context.Context, batch fs.MoveBatch) error {
 		return err
 	}
 	defer tx.Rollback()
-	dir, err := lookup(ctx, tx, batch.Dir)
+	dir, canonical, err := resolveNode(ctx, tx, batch.Dir)
 	if err != nil {
 		return err
 	}
@@ -33,6 +33,14 @@ func (w *Workspace) MoveFiles(ctx context.Context, batch fs.MoveBatch) error {
 		entries[n.Name] = n
 	}
 	now := time.Now().UTC().UnixNano()
+	// Replace the previous journal only if the entire new sort commits.
+	if _, err = tx.ExecContext(ctx, "DELETE FROM last_sort_files"); err != nil {
+		return err
+	}
+	if _, err = tx.ExecContext(ctx, "INSERT OR REPLACE INTO last_sort(id,source_id,source_path,sorted_ns) VALUES(1,?,?,?)", dir.ID, canonical, now); err != nil {
+		return err
+	}
+	moved := 0
 	for _, group := range batch.Groups {
 		if err := fs.ValidateName(group.Folder); err != nil {
 			return err
@@ -69,7 +77,16 @@ func (w *Workspace) MoveFiles(ctx context.Context, batch fs.MoveBatch) error {
 			if count != 1 {
 				return stale
 			}
+			if _, err = tx.ExecContext(ctx, `INSERT INTO last_sort_files
+				(file_id,name,folder_id,folder_name,created_folder,modified_ns)
+				VALUES(?,?,?,?,?,?)`, file.ID, file.Name, target.ID, target.Name, group.New, max(now, file.ModifiedAt.UnixNano())); err != nil {
+				return err
+			}
+			moved++
 		}
+	}
+	if moved == 0 {
+		return stale
 	}
 	return tx.Commit()
 }
